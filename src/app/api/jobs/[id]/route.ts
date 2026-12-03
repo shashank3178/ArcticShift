@@ -1,6 +1,6 @@
 import { requireOrg } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { engineFor } from '@/lib/airbyte/client';
+import { engineFor } from '@/lib/data-service/client';
 import { NextResponse } from 'next/server';
 
 function statusOf(value: string) {
@@ -70,7 +70,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         bytesSynced: persistedBytes,
         rowsSynced: persistedRows,
         errorSummary: status === 'FAILED' || status === 'INCOMPLETE'
-          ? String(remote.failureReason ?? remote.message ?? 'Airbyte reported an unsuccessful sync.').slice(0, 1000)
+          ? String(remote.failureReason ?? remote.message ?? 'the connected service reported an unsuccessful sync.').slice(0, 1000)
           : null,
       },
     });
