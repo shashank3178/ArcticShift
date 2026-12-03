@@ -60,7 +60,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: { code: 'PROJECT_MISMATCH', message: 'The source and destination must both belong to the selected project.' } }, { status: 400 });
   }
   if (source.installationId !== destination.installationId || source.installation.workspaceId !== destination.installation.workspaceId) {
-    return NextResponse.json({ error: { code: 'INSTALLATION_MISMATCH', message: 'Source and destination must use the same the connected service installation and workspace.' } }, { status: 400 });
+    return NextResponse.json({ error: { code: 'INSTALLATION_MISMATCH', message: 'Source and destination must use the same installation and external workspace and workspace.' } }, { status: 400 });
   }
   if (source.status === 'FAILED' || destination.status === 'FAILED') {
     return NextResponse.json({ error: { code: 'CONNECTOR_UNAVAILABLE', message: 'A connector is marked failed. Review it in Integrations before creating a pipeline.' } }, { status: 409 });
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
       method: 'POST',
       body: JSON.stringify(body),
     });
-    if (!external.connectionId) throw new Error('the connected service did not return a connection ID.');
+    if (!external.connectionId) throw new Error('The connected service did not return a connection ID.');
 
     const pipeline = await db.pipeline.create({
       data: {
