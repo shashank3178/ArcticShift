@@ -222,9 +222,7 @@ export default function Connections() {
             <button className="btn" disabled={testingId !== null} onClick={() => test(item.id)}>
               {testingId === item.id ? 'Testing…' : 'Test connectivity'}
             </button>
-            <a className="btn" href={item.baseUrl.replace('/api/public/v1', '').replace('/v1', '')} target="_blank" rel="noreferrer">
-              Open console <ExternalLink size={13} />
-            </a>
+            {item.deploymentType === 'SELF_MANAGED' && <a className="btn" href={item.baseUrl.replace('/api/public/v1', '')} target="_blank" rel="noreferrer">Open service console <ExternalLink size={13} /></a>}
           </div>
         )) : (
           <div className="p-12 text-center muted text-sm">No installations configured. Add one to discover connector definitions.</div>
