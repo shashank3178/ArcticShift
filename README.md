@@ -10,7 +10,7 @@ A multi-tenant data migration control plane built with Next.js, TypeScript, Post
 - PostgreSQL schema for users, organizations, memberships, projects, installations, integrations, pipelines, jobs, audit events, and notifications
 - Organization-scoped API handlers and role checks
 - AES-256-GCM encryption for per-installation API credentials
-- Server-side public API token handling, live connector discovery, source/destination creation, and connection configuration adapter
+- Server-side Airbyte public API token handling, workspace connector metadata, source/destination creation, and JSON-Schema-driven connector form rendering when a specification is available
 - Responsive ArcticShift-branded dashboard, projects, installations, integrations, pipeline and activity views
 - Docker Compose for PostgreSQL and grouped setup, architecture, REST API, and integration documentation under docs/
 
@@ -20,7 +20,7 @@ See [docs/SETUP.md](docs/SETUP.md). Copy `.env.example` to `.env.local`, set Aut
 
 ## Live service requirements and known limitations
 
-A live Auth0 tenant, PostgreSQL database, and external migration installation credentials are required for end-to-end use. Connector definitions and configured resources can be retrieved live. Connector-specific schema-driven configuration forms and stream discovery/selection are not complete, so pipeline creation is intentionally blocked until explicit stream sync modes are supplied. The current official public API reference index does not list a Jobs API; ArcticShift's run endpoint returns HTTP 501 rather than calling an undocumented route or pretending a sync ran. Live job monitoring is therefore not complete. See [docs/ENGINE-API.md](docs/ENGINE-API.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/API.md](docs/API.md).
+A live Auth0 tenant, PostgreSQL database, and external migration installation credentials are required for end-to-end use. Connector configuration forms render JSON Schema fields when a specification is present in the definition metadata; otherwise the UI provides a JSON configuration fallback. The supported Airbyte public API does not expose the legacy standard-connector specification lookup or global connector catalog, so universal schema-driven forms require an approved connector-spec registry or a decision to use deprecated APIs. No live Auth0 tenant or Airbyte credentials were supplied, so live sign-in and resource creation remain to be verified. See docs/STATUS.md for exact limitations and verification requirements. See [docs/ENGINE-API.md](docs/ENGINE-API.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/API.md](docs/API.md).
 
 ## Documentation
 
