@@ -98,7 +98,7 @@ export default function Connections() {
   }
 
   async function remove(id: string) {
-    if (!confirm('Delete this the data service installation? It must have no source or destination integrations.')) return;
+    if (!confirm('Delete this installation? It must have no source or destination integrations.')) return;
     setMsg('');
     try {
       const response = await fetch('/api/engine-installations/' + encodeURIComponent(id), { method: 'DELETE', signal: AbortSignal.timeout(30000) });
@@ -111,7 +111,7 @@ export default function Connections() {
 
   async function test(id: string) {
     setTestingId(id);
-    setMsg('Testing the data service connectivity…');
+    setMsg('Testing service API connectivity…');
     try {
       const response = await fetch(`/api/engine-installations/${id}/test`, {
         method: 'POST',
@@ -133,10 +133,10 @@ export default function Connections() {
       <div className="flex justify-between items-end gap-3">
         <div>
           <div className="text-xs muted font-semibold">WORKSPACE / CONNECTIONS</div>
-          <h1 className="text-2xl font-bold mt-1">Engine installations</h1>
-          <p className="text-sm muted mt-1">Manage secure connections to hosted data service or a self-managed the data service API.</p>
+          <h1 className="text-2xl font-bold mt-1">Service installations</h1>
+          <p className="text-sm muted mt-1">Manage secure connections to hosted or self-managed data movement services.</p>
         </div>
-        <button className="btn btn-primary" onClick={() => setForm(!form)}><Plus size={15} /> Add installation</button>
+        <button className="btn btn-primary" onClick={() => { const next = !form; setForm(next); if (next) window.setTimeout(() => document.getElementById('installation-form')?.scrollIntoView({behavior:'smooth',block:'start'}), 100); }}><Plus size={15} /> Add installation</button>
       </div>
 
       <div className="surface p-4 flex gap-3 text-sm">
@@ -147,10 +147,10 @@ export default function Connections() {
         </div>
       </div>
 
-      {msg && <div role="status" className="surface p-3 text-sm">{msg}</div>}
+      
 
       {form && (
-        <section className="surface p-5">
+        <section id="installation-form" className="surface p-5 scroll-mt-24">
           <h2 className="font-semibold mb-4">Configure installation</h2>
           <div className="grid gap-3 md:grid-cols-2">
             {([
@@ -159,7 +159,7 @@ export default function Connections() {
               ['workspaceId', 'Workspace ID'],
               ['clientId', 'Application client ID'],
               ['clientSecret', 'Application client secret'],
-            ] as const).map(([key, label]) => (
+            ] as const).filter(([key]) => key !== 'baseUrl' || v.deploymentType === 'SELF_MANAGED').map(([key, label]) => (
               <label key={key} className="text-xs font-semibold">
                 {label}
                 <input
@@ -190,6 +190,7 @@ export default function Connections() {
               </select>
             </label>
           </div>
+          {v.deploymentType === 'CLOUD' && <p className="text-xs muted md:col-span-2">The hosted API endpoint is configured automatically.</p>}
           <div className="flex justify-end gap-2 mt-4">
             <button className="btn" disabled={busy} onClick={() => setForm(false)}>Cancel</button>
             <button
@@ -203,6 +204,7 @@ export default function Connections() {
         </section>
       )}
 
+      {msg && <div role="status" className="surface p-3 text-sm">{msg}</div>}
       <section className="surface">
         <div className="p-4 font-semibold">Configured installations</div>
         {items.length ? items.map(item => (
