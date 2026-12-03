@@ -116,7 +116,7 @@ export async function POST(request: Request) {
     } : {};
     return NextResponse.json({
       error: {
-        code: error instanceof DataServiceApiError ? 'AIRBYTE_CONNECTION_CREATE_FAILED' : 'PIPELINE_PERSISTENCE_FAILED',
+        code: error instanceof DataServiceApiError ? 'DATA_CONNECTION_CREATE_FAILED' : 'PIPELINE_PERSISTENCE_FAILED',
         message: error instanceof Error ? error.message : 'Pipeline creation failed.',
         ...upstream,
       },
