@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 
 :root {
+  color-scheme: light;
   --navy: #14243b;
   --blue: #2458d3;
   --ice: #7dd3fc;
@@ -12,23 +13,16 @@
   --muted: #64748b;
   --fg: #17243a;
 }
-.dark {
-  --bg: #0b1220;
-  --panel: #111c2e;
-  --line: #26364d;
-  --muted: #9aabc2;
-  --fg: #e8f0fb;
-}
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; color-scheme: light; }
 body { background: var(--bg); color: var(--fg); font-family: Arial, Helvetica, sans-serif; }
 button, a, input, select, textarea { outline-offset: 2px; }
 :focus-visible { outline: 2px solid var(--blue); }
-.surface { background: var(--panel); border: 1px solid var(--line); border-radius: 2px; }
+.surface { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; }
 .muted { color: var(--muted); }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  border-radius: 2px; padding: 9px 13px; font-size: 13px; font-weight: 650;
+  border-radius: 3px; padding: 9px 13px; font-size: 13px; font-weight: 650;
   border: 1px solid var(--line); background: var(--panel); transition: border-color .15s, background .15s, color .15s;
 }
 .btn:hover:not(:disabled) { border-color: #94a3b8; }
@@ -37,15 +31,14 @@ button, a, input, select, textarea { outline-offset: 2px; }
 .btn-primary:hover:not(:disabled) { background: #1948b8; border-color: #1948b8; }
 .field {
   width: 100%; border: 1px solid var(--line); background: var(--panel);
-  border-radius: 2px; padding: 10px 12px; color: var(--fg); min-height: 40px;
+  border-radius: 3px; padding: 10px 12px; color: var(--fg); min-height: 40px;
 }
 .field:focus { border-color: var(--blue); outline: 1px solid var(--blue); }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th { text-align: left; color: var(--muted); font-weight: 650; background: var(--bg); font-size: 10px; letter-spacing: .08em; }
 th, td { padding: 13px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.badge { display: inline-flex; border-radius: 2px; padding: 4px 8px; font-size: 10px; font-weight: 750; letter-spacing: .04em; background: #e8f1ff; color: #2454a6; }
-.dark .badge { background: #1b345a; color: #a8ccff; }
-.sidebar-link { display: flex; gap: 11px; align-items: center; padding: 10px 11px; border-radius: 2px; color: var(--muted); font-size: 13px; font-weight: 600; transition: background .15s, color .15s; }
+.badge { display: inline-flex; border-radius: 3px; padding: 4px 8px; font-size: 10px; font-weight: 750; letter-spacing: .04em; background: #e8f1ff; color: #2454a6; }
+.sidebar-link { display: flex; gap: 11px; align-items: center; padding: 11px; border-radius: 3px; color: var(--muted); font-size: 13px; font-weight: 600; transition: background .15s, color .15s; }
 .sidebar-link.active, .sidebar-link:hover { background: #2563eb15; color: var(--blue); }
 .metric { font-size: 27px; font-weight: 700; letter-spacing: -1px; }
