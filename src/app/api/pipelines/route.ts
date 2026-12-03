@@ -102,6 +102,7 @@ export async function POST(request: Request) {
         sourceIntegrationId: source.id,
         destinationIntegrationId: destination.id,
         externalConnectionId: external.connectionId,
+        configuration: values.configurations,
         schedule: values.schedule,
       },
     });
