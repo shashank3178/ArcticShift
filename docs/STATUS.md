@@ -1,0 +1,9 @@
+# Delivery status
+
+This repository is an implementation foundation, not a certified production release. The following items are present: Next.js App Router layout, Auth0 SDK v4 middleware/session integration, Prisma schema and initial SQL migration, PostgreSQL Compose service, encrypted installation credentials, organization-scoped route handlers, project CRUD, installation creation/health test, live connector/resource discovery, and API-backed resource/connection adapter code.
+
+The following acceptance criteria remain incomplete and are intentionally not represented as working: end-user sign-up/forgot-password UI configuration beyond Auth0 Universal Login; organization switcher and member administration; complete connector-schema-generated create/edit/validate UI; stream discovery and explicit per-stream sync-mode selection; safe pipeline creation UI; documented public sync job trigger/status API (not present in the current public reference index); live job polling/logs; full audit coverage; robust distributed rate limiting/token cache; automated database/auth/tenant-isolation/E2E tests; CI deployment verification.
+
+The sync trigger route returns HTTP 501 because the current official public API reference index does not expose a Jobs endpoint. Pipeline creation requires explicit non-empty stream configuration and the current UI blocks it until stream configuration support is added. This is deliberate safety behavior: never call undocumented routes or rely on the connection API's destructive full-refresh overwrite defaults.
+
+Before production, run the documented setup, validate Prisma migrations and TypeScript build in the target environment, test API scopes against a non-production installation, implement stream discovery and safe stream selection, and add contract/E2E tests. No external Auth0 or migration-engine credentials were provided, so live sign-in and external API workflows could not be executed here.
