@@ -1,6 +1,7 @@
 import { requireOrg, writers } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { engineFor } from '@/lib/airbyte/client';
+import { buildConfiguredStreams } from '@/lib/airbyte/connection-config';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
@@ -21,13 +22,6 @@ const schema = z.object({
   configurations: z.object({ streams: z.array(z.record(z.string(), z.unknown())).min(1) }),
 });
 
-const syncModes: Record<string, { syncMode: 'full_refresh' | 'incremental'; destinationSyncMode: 'append' | 'overwrite' | 'append_dedup' | 'overwrite_dedup' }> = {
-  full_refresh_append: { syncMode: 'full_refresh', destinationSyncMode: 'append' },
-  full_refresh_overwrite: { syncMode: 'full_refresh', destinationSyncMode: 'overwrite' },
-  full_refresh_overwrite_deduped: { syncMode: 'full_refresh', destinationSyncMode: 'overwrite_dedup' },
-  incremental_append: { syncMode: 'incremental', destinationSyncMode: 'append' },
-  incremental_deduped_history: { syncMode: 'incremental', destinationSyncMode: 'append_dedup' },
-};
 
 export async function GET() {
   const auth = await requireOrg();
@@ -73,32 +67,7 @@ export async function POST(request: Request) {
   }
 
   try {
-  const configuredStreams = values.configurations.streams.map((entry, index) => {
-    const name = String(entry.name ?? '').trim();
-    const namespace = entry.namespace == null ? undefined : String(entry.namespace);
-    const selectedMode = String(entry.syncMode ?? '');
-    const mode = syncModes[selectedMode];
-    if (!name || !mode) throw new Error(`Stream ${index + 1} is missing a name or has an unsupported sync mode.`);
-    const cursorField = Array.isArray(entry.cursorField) ? entry.cursorField.map(String) : [];
-    const primaryKey = Array.isArray(entry.primaryKey) ? entry.primaryKey.map(value => Array.isArray(value) ? value.map(String) : [String(value)]) : [];
-    if (mode.syncMode === 'incremental' && cursorField.length === 0) {
-      throw new Error(`Incremental stream "${name}" requires a cursor field.`);
-    }
-    if (mode.destinationSyncMode.endsWith('_dedup') && primaryKey.length === 0) {
-      throw new Error(`Deduplicated stream "${name}" requires a primary key.`);
-    }
-    return {
-      stream: { name, ...(namespace ? { namespace } : {}) },
-      config: {
-        selected: true,
-        syncMode: mode.syncMode,
-        destinationSyncMode: mode.destinationSyncMode,
-        ...(cursorField.length ? { cursorField } : {}),
-        ...(primaryKey.length ? { primaryKey } : {}),
-      },
-    };
-  });
-
+    const configuredStreams = buildConfiguredStreams(values.configurations.streams);
     const client = await engineFor(auth.org.id, source.installationId);
     const body = {
       name: values.name,
