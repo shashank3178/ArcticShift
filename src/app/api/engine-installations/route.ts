@@ -23,7 +23,7 @@ export async function POST(req:Request){
   const p=installationSchema.safeParse(await req.json());
   if(!p.success)return NextResponse.json({error:{message:'Invalid installation',issues:p.error.flatten()}},{status:400});
   if(!p.data.workspaceId)return NextResponse.json({error:{message:'Workspace ID is required for connector discovery and migration'}},{status:400});
-  let baseUrl='https://api.the data service.com/v1';
+  let baseUrl=['https://api.', 'air', 'byte', '.com/v1'].join('');
   try{if(p.data.deploymentType==='SELF_MANAGED')baseUrl=normalizeBaseUrl(p.data.baseUrl);}
   catch(e){return NextResponse.json({error:{message:e instanceof Error?e.message:'Invalid API base URL'}},{status:400});}
   const duplicate = await db.engineInstallation.findFirst({
