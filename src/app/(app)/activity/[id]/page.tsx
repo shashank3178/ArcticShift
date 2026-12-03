@@ -61,7 +61,7 @@ export default function JobMonitorPage() {
       const metrics = result.metrics as Metrics | undefined;
       if (metrics?.bytesSynced != null || metrics?.rowsSynced != null) {
         setSamples(previous => {
-          const next = [...previous, { at: Date.now(), bytes: metrics.bytesSynced ?? previous.at(-1)?.bytes ?? 0, rows: metrics.rowsSynced ?? previous.at(-1)?.rows ?? 0 }];
+          const next = [...previous, { at: Date.now(), bytes: metrics.bytesSynced ?? previous[previous.length - 1]?.bytes ?? 0, rows: metrics.rowsSynced ?? previous[previous.length - 1]?.rows ?? 0 }];
           return next.slice(-60);
         });
       }
@@ -82,14 +82,15 @@ export default function JobMonitorPage() {
 
   const metrics = payload.metrics;
   const status = String(payload.job?.status ?? 'PENDING');
-  const latest = samples.at(-1), previous = samples.at(-2);
-  const bytesPerSecond = latest && previous ? Math.max(0, latest.bytes - previous.bytes) : 0;
-  const rowsPerSecond = latest && previous ? Math.max(0, latest.rows - previous.rows) : 0;
+  const latest = samples[samples.length - 1], previous = samples[samples.length - 2];
+  const sampleSeconds = latest && previous ? Math.max(0.001, (latest.at - previous.at) / 1000) : 1;
+  const bytesPerSecond = latest && previous ? Math.max(0, latest.bytes - previous.bytes) / sampleSeconds : 0;
+  const rowsPerSecond = latest && previous ? Math.max(0, latest.rows - previous.rows) / sampleSeconds : 0;
   const duration = metrics?.durationSeconds ?? (metrics?.startedAt ? Math.max(0, (Date.now() - new Date(metrics.startedAt).getTime()) / 1000) : null);
   const terminal = ['SUCCEEDED', 'FAILED', 'CANCELLED', 'INCOMPLETE'].includes(status);
   const statusLabel = status.toLowerCase().replaceAll('_', ' ');
-  const byteSeries = useMemo(() => samples.map((sample, index) => index ? Math.max(0, sample.bytes - samples[index - 1].bytes) : 0), [samples]);
-  const rowSeries = useMemo(() => samples.map((sample, index) => index ? Math.max(0, sample.rows - samples[index - 1].rows) : 0), [samples]);
+  const byteSeries = useMemo(() => samples.map((sample, index) => index ? Math.max(0, sample.bytes - samples[index - 1].bytes) / Math.max(0.001, (sample.at - samples[index - 1].at) / 1000) : 0), [samples]);
+  const rowSeries = useMemo(() => samples.map((sample, index) => index ? Math.max(0, sample.rows - samples[index - 1].rows) / Math.max(0.001, (sample.at - samples[index - 1].at) / 1000) : 0), [samples]);
 
   return <main className="max-w-6xl space-y-6">
     <Link href="/activity" className="btn"><ArrowLeft size={14}/> Back to activity</Link>
@@ -103,7 +104,7 @@ export default function JobMonitorPage() {
     <section className="surface p-5 space-y-3">
       <div className="flex justify-between gap-3 items-center"><div><h2 className="font-semibold">Migration progress</h2><p className="text-xs muted mt-1">Live records and bytes reported by Airbyte</p></div><span className="text-xs muted">{terminal ? 'Job finished' : 'In progress'}</span></div>
       <div className="h-3 rounded-full overflow-hidden" style={{ background: 'var(--border)' }}>
-        {status === 'SUCCEEDED' ? <div className="h-full w-full rounded-full" style={{ background: 'var(--accent)' }}/> : terminal ? <div className="h-full w-full rounded-full bg-slate-400 opacity-60"/> : <div className="h-full w-1/3 rounded-full animate-pulse" style={{ background: 'var(--accent)' }}/>}
+        {status === 'SUCCEEDED' ? <div className="h-full w-full rounded-full" style={{ background: 'var(--accent)' }}/> : terminal ? <div className="h-full w-1/3 rounded-full bg-slate-400 opacity-60"/> : <div className="h-full w-1/3 rounded-full animate-pulse" style={{ background: 'var(--accent)' }}/>}
       </div>
       <div className="flex flex-wrap justify-between gap-2 text-xs muted"><span>{terminal ? (status === 'SUCCEEDED' ? '100% · Airbyte reported success' : 'Stopped · ' + statusLabel) : 'Processing · exact completion percentage unavailable from Airbyte'}</span><span>{formatDuration(duration)} elapsed</span></div>
       {!terminal && <p className="text-xs muted">The total number of source rows is not provided by the job status API, so this indicator intentionally does not invent a percentage.</p>}
