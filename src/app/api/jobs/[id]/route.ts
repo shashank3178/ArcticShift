@@ -14,6 +14,19 @@ function statusOf(value: string) {
   return 'PENDING';
 }
 
+function durationSeconds(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isFinite(value)) return Math.max(0, Math.round(value));
+  if (typeof value !== 'string') return null;
+  const iso = value.match(/^PT(?:(\\d+(?:\\.\\d+)?)H)?(?:(\\d+(?:\\.\\d+)?)M)?(?:(\\d+(?:\\.\\d+)?)S)?$/i);
+  if (!iso) return null;
+  return Math.round(Number(iso[1] ?? 0) * 3600 + Number(iso[2] ?? 0) * 60 + Number(iso[3] ?? 0));
+}
+
+function metricOf(value: unknown): number | null {
+  const parsed = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
+
 function dateOf(value: unknown): Date | null {
   if (!value) return null;
   const date = typeof value === 'number' ? new Date(value < 1e12 ? value * 1000 : value) : new Date(String(value));
@@ -40,9 +53,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const terminal = ['SUCCEEDED', 'FAILED', 'CANCELLED', 'INCOMPLETE'].includes(status);
     const now = new Date();
     const start = startedAt ?? job.startedAt;
-    const duration = typeof remote.duration === 'number'
-      ? Math.max(0, Math.round(remote.duration))
-      : terminal && start ? Math.max(0, Math.round((now.getTime() - start.getTime()) / 1000)) : job.duration;
+    const duration = durationSeconds(remote.duration)
+      ?? (terminal && start ? Math.max(0, Math.round((now.getTime() - start.getTime()) / 1000)) : job.duration);
+    const bytesSynced = metricOf(remote.bytesSynced);
+    const rowsSynced = metricOf(remote.rowsSynced);
     const updated = await db.jobRun.update({
       where: { id: job.id },
       data: {
@@ -62,11 +76,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         data: { status: status === 'SUCCEEDED' ? 'ACTIVE' : 'FAILED' },
       });
     }
-    return NextResponse.json({ job: updated, origin: 'live' });
+    return NextResponse.json({ job: updated, metrics: { bytesSynced, rowsSynced, durationSeconds: duration, startedAt: start?.toISOString() ?? null }, origin: 'live', sampledAt: now.toISOString() }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
   } catch (error) {
     // A polling failure must not overwrite the last known job status.
     return NextResponse.json({
       job: { id: job.id, status: job.status, startedAt: job.startedAt, finishedAt: job.finishedAt, duration: job.duration, errorSummary: job.errorSummary },
+      metrics: { bytesSynced: null, rowsSynced: null, durationSeconds: job.duration, startedAt: job.startedAt?.toISOString() ?? null },
       origin: 'local_snapshot',
       warning: error instanceof Error ? error.message : 'Live job status unavailable.',
     });
