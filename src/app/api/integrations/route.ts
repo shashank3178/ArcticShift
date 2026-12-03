@@ -1,1 +1,94 @@
-import {requireOrg,writers} from '@/lib/auth';import {db} from '@/lib/db';import {engineFor} from '@/lib/airbyte/client';import {resourceSchema} from '@/lib/validation';import {NextResponse} from 'next/server';export async function GET(){const a=await requireOrg();if(a.error)return a.error;return NextResponse.json({integrations:await db.integration.findMany({where:{organizationId:a.org.id},include:{project:{select:{id:true,name:true}},installation:{select:{id:true,name:true}}},orderBy:{createdAt:'desc'}})});}export async function POST(req:Request){const a=await requireOrg(writers);if(a.error)return a.error;const p=resourceSchema.safeParse(await req.json());if(!p.success)return NextResponse.json({error:{message:'Invalid connector configuration',issues:p.error.flatten()}},{status:400});const v=p.data;if(!v.definitionId&&!v.connectorType)return NextResponse.json({error:{message:'Provide a standard connector type slug or a custom connector definition ID'}},{status:400});const project=await db.project.findFirst({where:{id:v.projectId,organizationId:a.org.id}});const inst=await db.engineInstallation.findFirst({where:{id:v.installationId,organizationId:a.org.id}});if(!project||!inst)return NextResponse.json({error:{message:'Project or installation not found'}},{status:404});if(!inst.workspaceId)return NextResponse.json({error:{message:'Workspace ID is required on the installation'}},{status:400});const direction=req.headers.get('x-arctic-direction')==='DESTINATION'?'DESTINATION':'SOURCE';try{const c=await engineFor(a.org.id,inst.id);const path=direction==='SOURCE'?'sources':'destinations';const body={name:v.name,workspaceId:inst.workspaceId,...(v.definitionId?{definitionId:v.definitionId}:{}),configuration:{...v.configuration,...(!v.definitionId&&v.connectorType?{[direction==='SOURCE'?'sourceType':'destinationType']:v.connectorType}:{})}};const ext=await c.request<Record<string,unknown>>(path,{method:'POST',body:JSON.stringify(body)});const externalResourceId=String(ext[direction==='SOURCE'?'sourceId':'destinationId']??'');if(!externalResourceId)throw new Error('API response did not contain resource ID');const integration=await db.integration.create({data:{organizationId:a.org.id,projectId:project.id,installationId:inst.id,name:v.name,connectorType:v.connectorType??'custom',connectorDefinitionId:v.definitionId,direction,externalResourceId,status:'READY'}});return NextResponse.json({integration},{status:201});}catch(e){return NextResponse.json({error:{message:e instanceof Error?e.message:'Resource creation failed'}},{status:502});}}
+import { requireOrg, writers } from '@/lib/auth';
+import { db } from '@/lib/db';
+import { engineFor } from '@/lib/airbyte/client';
+import { resourceSchema } from '@/lib/validation';
+import { NextResponse } from 'next/server';
+
+export async function GET() {
+  const auth = await requireOrg();
+  if (auth.error) return auth.error;
+  const integrations = await db.integration.findMany({
+    where: { organizationId: auth.org.id },
+    include: {
+      project: { select: { id: true, name: true } },
+      installation: { select: { id: true, name: true, workspaceId: true } },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+  return NextResponse.json({ integrations });
+}
+
+export async function POST(request: Request) {
+  const auth = await requireOrg(writers);
+  if (auth.error) return auth.error;
+
+  const parsed = resourceSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid connector configuration.', issues: parsed.error.flatten() } }, { status: 400 });
+  }
+
+  const values = parsed.data;
+  if (!values.definitionId && !values.connectorType) {
+    return NextResponse.json({ error: { code: 'CONNECTOR_TYPE_REQUIRED', message: 'Provide a standard connector type or a custom connector definition ID.' } }, { status: 400 });
+  }
+
+  const [project, installation] = await Promise.all([
+    db.project.findFirst({ where: { id: values.projectId, organizationId: auth.org.id } }),
+    db.engineInstallation.findFirst({ where: { id: values.installationId, organizationId: auth.org.id, enabled: true } }),
+  ]);
+  if (!project || !installation) {
+    return NextResponse.json({ error: { code: 'RESOURCE_NOT_FOUND', message: 'Project or Airbyte installation not found.' } }, { status: 404 });
+  }
+  if (!installation.workspaceId) {
+    return NextResponse.json({ error: { code: 'WORKSPACE_REQUIRED', message: 'Configure a workspace ID on this installation first.' } }, { status: 400 });
+  }
+
+  const direction = request.headers.get('x-arctic-direction') === 'DESTINATION' ? 'DESTINATION' : 'SOURCE';
+  try {
+    const client = await engineFor(auth.org.id, installation.id);
+    const body = {
+      name: values.name,
+      workspaceId: installation.workspaceId,
+      ...(values.definitionId ? { definitionId: values.definitionId } : {}),
+      configuration: {
+        ...values.configuration,
+        ...(!values.definitionId ? { [direction === 'SOURCE' ? 'sourceType' : 'destinationType']: values.connectorType } : {}),
+      },
+    };
+    const external = await client.request<Record<string, unknown>>(direction === 'SOURCE' ? 'sources' : 'destinations', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+    const externalResourceId = String(external[direction === 'SOURCE' ? 'sourceId' : 'destinationId'] ?? '');
+    if (!externalResourceId) throw new Error('Airbyte did not return a connector ID.');
+
+    const integration = await db.integration.create({
+      data: {
+        organizationId: auth.org.id,
+        projectId: project.id,
+        installationId: installation.id,
+        name: values.name,
+        connectorType: values.connectorType ?? 'custom',
+        connectorDefinitionId: values.definitionId,
+        direction,
+        externalResourceId,
+        // Creation means Airbyte accepted the resource, not that its database connection was tested.
+        status: 'UNKNOWN',
+      },
+    });
+    await db.auditEvent.create({
+      data: {
+        organizationId: auth.org.id,
+        userId: auth.user.id,
+        action: `integration.${direction.toLowerCase()}.created`,
+        resourceType: 'Integration',
+        resourceId: integration.id,
+      },
+    });
+    return NextResponse.json({ integration }, { status: 201 });
+  } catch (error) {
+    return NextResponse.json({
+      error: { code: 'AIRBYTE_RESOURCE_CREATE_FAILED', message: error instanceof Error ? error.message : 'Airbyte connector creation failed.' },
+    }, { status: 502 });
+  }
+}
