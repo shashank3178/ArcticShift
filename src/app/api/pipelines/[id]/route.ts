@@ -7,6 +7,29 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
 type Context = { params: Promise<{ id: string }> };
+function normalizeExistingStreams(value: unknown) {
+  if (!Array.isArray(value)) return null;
+  const streams = value.flatMap((entry: any) => {
+    const stream = entry?.stream && typeof entry.stream === 'object' ? entry.stream : entry;
+    const config = entry?.config && typeof entry.config === 'object' ? entry.config : entry;
+    const name = String(stream?.name ?? entry?.name ?? '').trim();
+    if (!name || config?.selected === false) return [];
+    let syncMode = String(config?.syncMode ?? entry?.syncMode ?? '');
+    if (syncMode === 'full_refresh' || syncMode === 'incremental') {
+      const destinationMode = String(config?.destinationSyncMode ?? entry?.destinationSyncMode ?? 'append');
+      syncMode = syncMode === 'full_refresh' ? 'full_refresh_' + destinationMode : destinationMode.includes('dedup') ? 'incremental_deduped_history' : 'incremental_append';
+    }
+    return [{
+      name,
+      ...(stream?.namespace ?? entry?.namespace ? { namespace: stream?.namespace ?? entry?.namespace } : {}),
+      ...(syncMode ? { syncMode } : {}),
+      ...(Array.isArray(config?.cursorField) ? { cursorField: config.cursorField } : {}),
+      ...(Array.isArray(config?.primaryKey) ? { primaryKey: config.primaryKey } : {}),
+      ...(config?.sourceDefinedCursorField === true ? { sourceDefinedCursorField: true } : {}),
+    }];
+  });
+  return streams.length ? { streams } : null;
+}
 const updateSchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
   configurations: z.object({ streams: z.array(z.record(z.string(), z.unknown())).min(1) }).optional(),
@@ -25,7 +48,18 @@ export async function GET(_request: Request, { params }: Context) {
       destination: { select: { id: true, name: true, connectorType: true, installationId: true } },
     },
   });
-  return pipeline ? NextResponse.json({ pipeline }) : NextResponse.json({ error: { message: 'Pipeline not found in this workspace.' } }, { status: 404 });
+  if (!pipeline) return NextResponse.json({ error: { message: 'Pipeline not found in this workspace.' } }, { status: 404 });
+  let configuration = pipeline.configuration;
+  if (!configuration) {
+    try {
+      const client = await engineFor(auth.org.id, pipeline.source.installationId);
+      const remote = await client.request<Record<string, any>>(`connections/${encodeURIComponent(pipeline.externalConnectionId)}`);
+      configuration = normalizeExistingStreams(remote.configurations?.streams) as typeof configuration;
+    } catch {
+      // Older pipelines may not have a locally saved stream snapshot. The user can still rediscover, but must review the selection before saving.
+    }
+  }
+  return NextResponse.json({ pipeline: { ...pipeline, configuration } });
 }
 
 export async function PATCH(request: Request, { params }: Context) {
