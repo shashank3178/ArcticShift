@@ -43,7 +43,7 @@ export default function Connections() {
   const [v, setV] = useState<FormValues>({
     name: '',
     deploymentType: 'CLOUD',
-    baseUrl: 'https://api.airbyte.com/v1',
+    baseUrl: 'https://api.the data service.com/v1',
     workspaceId: '',
     clientId: '',
     clientSecret: '',
@@ -98,7 +98,7 @@ export default function Connections() {
   }
 
   async function remove(id: string) {
-    if (!confirm('Delete this Airbyte installation? It must have no source or destination integrations.')) return;
+    if (!confirm('Delete this the data service installation? It must have no source or destination integrations.')) return;
     setMsg('');
     try {
       const response = await fetch('/api/engine-installations/' + encodeURIComponent(id), { method: 'DELETE', signal: AbortSignal.timeout(30000) });
@@ -111,7 +111,7 @@ export default function Connections() {
 
   async function test(id: string) {
     setTestingId(id);
-    setMsg('Testing Airbyte connectivity…');
+    setMsg('Testing the data service connectivity…');
     try {
       const response = await fetch(`/api/engine-installations/${id}/test`, {
         method: 'POST',
@@ -134,7 +134,7 @@ export default function Connections() {
         <div>
           <div className="text-xs muted font-semibold">WORKSPACE / CONNECTIONS</div>
           <h1 className="text-2xl font-bold mt-1">Engine installations</h1>
-          <p className="text-sm muted mt-1">Manage secure connections to Airbyte Cloud or a self-managed Airbyte API.</p>
+          <p className="text-sm muted mt-1">Manage secure connections to hosted data service or a self-managed the data service API.</p>
         </div>
         <button className="btn btn-primary" onClick={() => setForm(!form)}><Plus size={15} /> Add installation</button>
       </div>
@@ -181,7 +181,7 @@ export default function Connections() {
                   setV(current => ({
                     ...current,
                     deploymentType,
-                    baseUrl: deploymentType === 'CLOUD' ? 'https://api.airbyte.com/v1' : '',
+                    baseUrl: deploymentType === 'CLOUD' ? 'https://api.the data service.com/v1' : '',
                   }));
                 }}
               >
@@ -212,7 +212,7 @@ export default function Connections() {
             </div>
             <div className="flex-1 min-w-0">
               <div className="font-semibold text-sm">{item.name}</div>
-              <div className="text-xs muted">{item.deploymentType} · {item.baseUrl} · Workspace {item.workspaceId || 'not specified'}</div>
+              <div className="text-xs muted">{item.deploymentType === 'CLOUD' ? 'Hosted API' : 'Self-managed API'} · Workspace {item.workspaceId || 'not specified'}</div>
               <div className="text-[11px] muted mt-1">Last check: {item.lastHealthCheck ? new Date(item.lastHealthCheck).toLocaleString() : 'Never'} · Last success: {item.lastSuccessAt ? new Date(item.lastSuccessAt).toLocaleString() : 'Not verified'}</div>
               <div className="text-[11px] mt-1 font-semibold" style={{ color: item.lastSuccessAt && (!item.lastHealthCheck || new Date(item.lastSuccessAt) >= new Date(item.lastHealthCheck)) ? 'var(--teal)' : 'var(--muted)' }}>{item.lastSuccessAt && (!item.lastHealthCheck || new Date(item.lastSuccessAt) >= new Date(item.lastHealthCheck)) ? 'HEALTHY' : item.lastHealthCheck ? 'CHECK FAILED / NEEDS RETEST' : 'NOT TESTED'}</div>
             </div>
