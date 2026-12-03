@@ -50,16 +50,18 @@ export async function GET(_request: Request, { params }: Context) {
   });
   if (!pipeline) return NextResponse.json({ error: { message: 'Pipeline not found in this workspace.' } }, { status: 404 });
   let configuration = pipeline.configuration;
+  let configurationWarning: string | null = null;
   if (!configuration) {
     try {
       const client = await engineFor(auth.org.id, pipeline.source.installationId);
       const remote = await client.request<Record<string, any>>(`connections/${encodeURIComponent(pipeline.externalConnectionId)}`);
       configuration = normalizeExistingStreams(remote.configurations?.streams) as typeof configuration;
+      if (!configuration) configurationWarning = 'The current stream selection could not be restored. Review the discovered streams carefully before saving.';
     } catch {
-      // Older pipelines may not have a locally saved stream snapshot. The user can still rediscover, but must review the selection before saving.
+      configurationWarning = 'The connected service could not return the saved stream selection. Review the discovered streams carefully before saving.';
     }
   }
-  return NextResponse.json({ pipeline: { ...pipeline, configuration } });
+  return NextResponse.json({ pipeline: { ...pipeline, configuration, configurationWarning } });
 }
 
 export async function PATCH(request: Request, { params }: Context) {
