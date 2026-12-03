@@ -1,24 +1,50 @@
-import {requireOrg,writers} from '@/lib/auth';
-import {db} from '@/lib/db';
-import {engineFor} from '@/lib/airbyte/client';
-import {NextResponse} from 'next/server';
+import { requireOrg, writers } from '@/lib/auth';
+import { db } from '@/lib/db';
+import { engineFor } from '@/lib/airbyte/client';
+import { NextResponse } from 'next/server';
 
-type WorkspaceList={data?:Array<{workspaceId?:string;workspace_id?:string;id?:string}>;next?:string};
-export async function POST(_r:Request,{params}:{params:Promise<{id:string}>}){
-  const a=await requireOrg(writers);if(a.error)return a.error;
-  const {id}=await params;
-  const installation=await db.engineInstallation.findFirst({where:{id,organizationId:a.org.id,enabled:true}});
-  if(!installation)return NextResponse.json({ok:false,error:'Installation not found or disabled'},{status:404});
-  try{
-    const c=await engineFor(a.org.id,id);
-    const workspaces=await c.request<WorkspaceList>('workspaces?limit=100');
-    const accessible=workspaces.data??[];
-    const found=accessible.some(w=>(w.workspaceId??w.workspace_id??w.id)===installation.workspaceId);
-    if(!found)throw new Error('Credentials are valid, but the configured workspace is not accessible to this Airbyte application. Check the workspace ID and application permissions.');
-    await db.engineInstallation.updateMany({where:{id,organizationId:a.org.id},data:{lastHealthCheck:new Date(),lastSuccessAt:new Date()}});
-    return NextResponse.json({ok:true,workspaceVerified:true,workspaceCount:accessible.length,checkedAt:new Date().toISOString()});
-  }catch(e){
-    await db.engineInstallation.updateMany({where:{id,organizationId:a.org.id},data:{lastHealthCheck:new Date()}});
-    return NextResponse.json({ok:false,error:e instanceof Error?e.message:'Connectivity check failed'},{status:502});
+export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireOrg(writers);
+  if (auth.error) return auth.error;
+
+  const { id } = await params;
+  const installation = await db.engineInstallation.findFirst({
+    where: { id, organizationId: auth.org.id, enabled: true },
+  });
+
+  if (!installation) {
+    return NextResponse.json({ ok: false, error: 'Installation not found or disabled' }, { status: 404 });
+  }
+  if (!installation.workspaceId) {
+    return NextResponse.json({ ok: false, error: 'Workspace ID is required' }, { status: 400 });
+  }
+
+  try {
+    const client = await engineFor(auth.org.id, id);
+    // Fetch the configured workspace directly. Listing workspaces is paginated
+    // and can incorrectly reject a valid workspace outside the first page.
+    await client.request(`workspaces/${encodeURIComponent(installation.workspaceId)}`);
+
+    const checkedAt = new Date();
+    await db.engineInstallation.updateMany({
+      where: { id, organizationId: auth.org.id },
+      data: { lastHealthCheck: checkedAt, lastSuccessAt: checkedAt },
+    });
+
+    return NextResponse.json({
+      ok: true,
+      workspaceVerified: true,
+      workspaceCount: 1,
+      checkedAt: checkedAt.toISOString(),
+    });
+  } catch (error) {
+    await db.engineInstallation.updateMany({
+      where: { id, organizationId: auth.org.id },
+      data: { lastHealthCheck: new Date() },
+    });
+    return NextResponse.json({
+      ok: false,
+      error: error instanceof Error ? error.message : 'Connectivity check failed',
+    }, { status: 502 });
   }
 }
