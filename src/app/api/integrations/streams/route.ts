@@ -60,7 +60,7 @@ export async function GET(req: Request) {
     const timedOut = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
     return NextResponse.json({
       error: {
-        code: timedOut ? 'AIRBYTE_DISCOVERY_TIMEOUT' : 'AIRBYTE_DISCOVERY_FAILED',
+        code: timedOut ? 'DATA_DISCOVERY_TIMEOUT' : 'DATA_DISCOVERY_FAILED',
         message: timedOut
           ? 'the connected service is still discovering the source schema. Retry in a moment; the request was allowed up to 120 seconds.'
           : message,
