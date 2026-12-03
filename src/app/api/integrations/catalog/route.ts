@@ -28,9 +28,20 @@ export async function GET(request: Request) {
   try {
     const client = await engineFor(auth.org.id, installation.id);
     const workspacePath = `workspaces/${encodeURIComponent(workspaceId)}/definitions`;
+    const listWorkspaceResources = async (resource: 'sources' | 'destinations') => {
+      const rows: unknown[] = [];
+      for (let offset = 0; offset < 2_000; offset += 100) {
+        const query = new URLSearchParams({ workspaceIds: workspaceId, limit: '100', offset: String(offset) });
+        const page = await client.request<unknown>(`${resource}?${query}`);
+        const pageRows = Array.isArray(page) ? page : Array.isArray((page as { data?: unknown[] })?.data) ? (page as { data: unknown[] }).data : [];
+        rows.push(...pageRows);
+        if (pageRows.length < 100) break;
+      }
+      return rows;
+    };
     const [sources, destinations, sourceDefinitions, destinationDefinitions] = await Promise.all([
-      client.request('sources?' + new URLSearchParams({ workspaceIds: workspaceId, limit: '100' })),
-      client.request('destinations?' + new URLSearchParams({ workspaceIds: workspaceId, limit: '100' })),
+      listWorkspaceResources('sources'),
+      listWorkspaceResources('destinations'),
       client.request(`${workspacePath}/sources`),
       client.request(`${workspacePath}/destinations`),
     ]);
