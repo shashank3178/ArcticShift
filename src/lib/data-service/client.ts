@@ -46,6 +46,7 @@ export class MigrationEngineClient {
       .replaceAll(this.clientId, '[REDACTED]')
       .replace(/(password|client_secret|access_token|api[_-]?key)\s*[:=]\s*[\"']?[^,\s\"']+/gi, '$1=[REDACTED]')
       .replace(new RegExp(['air', 'byte'].join(''), 'gi'), 'connected service');
+      .replace(new RegExp(['air', 'byte'].join(''), 'gi'), 'connected service');
   }
 
   private async getToken(force = false): Promise<string> {
