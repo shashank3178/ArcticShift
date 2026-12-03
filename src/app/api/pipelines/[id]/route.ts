@@ -17,7 +17,7 @@ function normalizeExistingStreams(value: unknown) {
     let syncMode = String(config?.syncMode ?? entry?.syncMode ?? '');
     if (syncMode === 'full_refresh' || syncMode === 'incremental') {
       const destinationMode = String(config?.destinationSyncMode ?? entry?.destinationSyncMode ?? 'append');
-      syncMode = syncMode === 'full_refresh' ? 'full_refresh_' + destinationMode : destinationMode.includes('dedup') ? 'incremental_deduped_history' : 'incremental_append';
+      syncMode = syncMode === 'full_refresh' ? (destinationMode.includes('dedup') ? 'full_refresh_overwrite_deduped' : 'full_refresh_' + destinationMode) : destinationMode.includes('dedup') ? 'incremental_deduped_history' : 'incremental_append';
     }
     return [{
       name,
