@@ -11,9 +11,9 @@ export async function POST(_req:Request,{params}:{params:Promise<{id:string}>}){
  if(pipeline.source.installationId!==pipeline.destination.installationId)return NextResponse.json({error:{message:'Pipeline resources are not on the same installation'}},{status:400});
  try{
   const client=await engineFor(a.org.id,pipeline.source.installationId);
-  const external=await client.request<{jobId:string;status?:string;jobType?:string}>('jobs',{method:'POST',body:JSON.stringify({connectionId:pipeline.externalConnectionId,jobType:'sync'})});
+  const external=await client.request<{jobId:string|number;status?:string;jobType?:string}>('jobs',{method:'POST',body:JSON.stringify({connectionId:pipeline.externalConnectionId,jobType:'sync'})});
   if(!external.jobId)throw new Error('Airbyte did not return a job ID');
-  const job=await db.jobRun.create({data:{organizationId:a.org.id,pipelineId:pipeline.id,externalJobId:external.jobId,status:'PENDING',jobType:'sync'}});
+  const job=await db.jobRun.create({data:{organizationId:a.org.id,pipelineId:pipeline.id,externalJobId:String(external.jobId),status:'PENDING',jobType:'sync'}});
   await db.pipeline.update({where:{id:pipeline.id},data:{status:'ACTIVE'}});
   return NextResponse.json({job},{status:201});
  }catch(e){return NextResponse.json({error:{message:e instanceof Error?e.message:'Could not start Airbyte sync'}},{status:502});}
