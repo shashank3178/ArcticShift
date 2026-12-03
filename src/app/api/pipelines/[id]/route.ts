@@ -34,7 +34,10 @@ const updateSchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
   configurations: z.object({ streams: z.array(z.record(z.string(), z.unknown())).min(1) }).optional(),
   schedule: z.object({ scheduleType: z.enum(['manual', 'cron', 'basic']), cronExpression: z.string().optional() }).optional(),
-}).refine(value => value.name !== undefined || value.configurations !== undefined || value.schedule !== undefined);
+  namespaceDefinition: z.enum(['source', 'destination', 'custom_format']).optional(),
+  namespaceFormat: z.string().max(200).optional(),
+  prefix: z.string().max(64).regex(/^[A-Za-z0-9_-]*$/).optional(),
+}).refine(value => value.name !== undefined || value.configurations !== undefined || value.schedule !== undefined || value.namespaceDefinition !== undefined || value.namespaceFormat !== undefined || value.prefix !== undefined);
 
 export async function GET(_request: Request, { params }: Context) {
   const auth = await requireOrg();
@@ -84,6 +87,9 @@ export async function PATCH(request: Request, { params }: Context) {
       ...(parsed.data.name ? { name: parsed.data.name } : {}),
       ...(streams ? { configurations: { streams } } : {}),
       ...(parsed.data.schedule ? { schedule: parsed.data.schedule } : {}),
+      ...(parsed.data.namespaceDefinition ? { namespaceDefinition: parsed.data.namespaceDefinition } : {}),
+      ...(parsed.data.namespaceFormat !== undefined ? { namespaceFormat: parsed.data.namespaceFormat } : {}),
+      ...(parsed.data.prefix !== undefined ? { prefix: parsed.data.prefix } : {}),
     };
     await client.request(`connections/${encodeURIComponent(pipeline.externalConnectionId)}`, { method: 'PATCH', body: JSON.stringify(body) });
     const updated = await db.pipeline.update({
@@ -91,7 +97,7 @@ export async function PATCH(request: Request, { params }: Context) {
       data: {
         ...(parsed.data.name ? { name: parsed.data.name } : {}),
         ...(parsed.data.schedule ? { schedule: parsed.data.schedule } : {}),
-        ...(parsed.data.configurations ? { configuration: parsed.data.configurations as Prisma.InputJsonValue } : {}),
+        ...((parsed.data.configurations || parsed.data.namespaceDefinition || parsed.data.namespaceFormat !== undefined || parsed.data.prefix !== undefined) ? { configuration: { ...((pipeline.configuration && typeof pipeline.configuration === 'object' && !Array.isArray(pipeline.configuration)) ? pipeline.configuration as Record<string, unknown> : {}), ...(parsed.data.configurations ?? {}), ...(parsed.data.namespaceDefinition ? { namespaceDefinition: parsed.data.namespaceDefinition } : {}), ...(parsed.data.namespaceFormat !== undefined ? { namespaceFormat: parsed.data.namespaceFormat } : {}), ...(parsed.data.prefix !== undefined ? { prefix: parsed.data.prefix } : {}) } as Prisma.InputJsonValue } : {}),
       },
     });
     await db.auditEvent.create({ data: { organizationId: auth.org.id, userId: auth.user.id, action: streams ? 'pipeline.configuration.updated' : 'pipeline.updated', resourceType: 'Pipeline', resourceId: id } });
