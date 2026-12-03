@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'ArcticShift · Data migration control plane',
+  title: 'ArcticShift · Data integration platform',
   description: 'Plan, orchestrate, and observe data movement with ArcticShift',
   icons: { icon: '/favicon.svg' },
 };
