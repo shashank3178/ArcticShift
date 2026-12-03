@@ -8,13 +8,13 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/arcticshift
+      DATABASE_URL: postgresql://arcticshift:arcticshift@localhost:5432/arcticshift?schema=public
       AUTH0_DOMAIN: example.auth0.com
       AUTH0_CLIENT_ID: ci-client
       AUTH0_CLIENT_SECRET: ci-secret
       AUTH0_SECRET: ci-only-secret-value-with-at-least-thirty-two-characters
       APP_BASE_URL: http://localhost:3000
-      APP_ENCRYPTION_KEY: 0000000000000000000000000000000000000000000000000000000000000000
+      APP_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
