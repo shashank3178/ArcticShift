@@ -75,19 +75,31 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       },
     });
 
+    if (persistedBytes != null || persistedRows != null) {
+      const latestSample = await db.jobMetricSample.findFirst({ where: { jobId: job.id }, orderBy: { sampledAt: 'desc' } });
+      if (!latestSample || now.getTime() - latestSample.sampledAt.getTime() >= 900) {
+        await db.jobMetricSample.create({ data: { jobId: job.id, sampledAt: now, bytesSynced: persistedBytes, rowsSynced: persistedRows } });
+      }
+      await db.jobMetricSample.deleteMany({ where: { jobId: job.id, sampledAt: { lt: new Date(now.getTime() - 24 * 60 * 60 * 1000) } } });
+    }
+    const sampleRows = await db.jobMetricSample.findMany({ where: { jobId: job.id }, orderBy: { sampledAt: 'desc' }, take: 60 });
+    const samples = sampleRows.reverse().map(sample => ({ at: sample.sampledAt.toISOString(), bytes: sample.bytesSynced == null ? null : Number(sample.bytesSynced), rows: sample.rowsSynced == null ? null : Number(sample.rowsSynced) }));
+
     if (terminal) {
       await db.pipeline.update({
         where: { id: job.pipelineId },
         data: { status: status === 'SUCCEEDED' ? 'ACTIVE' : 'FAILED' },
       });
     }
-    return NextResponse.json({ job: { ...updated, pipeline: { id: job.pipeline.id, name: job.pipeline.name } }, metrics: { bytesSynced: persistedBytes == null ? null : Number(persistedBytes), rowsSynced: persistedRows == null ? null : Number(persistedRows), durationSeconds: duration, startedAt: start?.toISOString() ?? null }, origin: 'live', sampledAt: now.toISOString() }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
+    return NextResponse.json({ job: { ...updated, pipeline: { id: job.pipeline.id, name: job.pipeline.name } }, metrics: { bytesSynced: persistedBytes == null ? null : Number(persistedBytes), rowsSynced: persistedRows == null ? null : Number(persistedRows), durationSeconds: duration, startedAt: start?.toISOString() ?? null }, origin: 'live', samples, sampledAt: now.toISOString() }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
   } catch (error) {
     // A polling failure must not overwrite the last known job status.
+    const sampleRows = await db.jobMetricSample.findMany({ where: { jobId: job.id }, orderBy: { sampledAt: 'desc' }, take: 60 });
+    const samples = sampleRows.reverse().map(sample => ({ at: sample.sampledAt.toISOString(), bytes: sample.bytesSynced == null ? null : Number(sample.bytesSynced), rows: sample.rowsSynced == null ? null : Number(sample.rowsSynced) }));
     return NextResponse.json({
       job: { id: job.id, status: job.status, externalJobId: job.externalJobId, startedAt: job.startedAt, finishedAt: job.finishedAt, duration: job.duration, errorSummary: job.errorSummary, pipeline: { id: job.pipeline.id, name: job.pipeline.name } },
       metrics: { bytesSynced: job.bytesSynced == null ? null : Number(job.bytesSynced), rowsSynced: job.rowsSynced == null ? null : Number(job.rowsSynced), durationSeconds: job.duration, startedAt: job.startedAt?.toISOString() ?? null },
-      origin: 'local_snapshot',
+      origin: 'local_snapshot', samples,
       warning: error instanceof Error ? error.message : 'Live job status unavailable.',
     });
   }
