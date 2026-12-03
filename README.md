@@ -16,7 +16,7 @@ A multi-tenant data migration control plane built with Next.js, TypeScript, Post
 
 ## Quick start
 
-See [docs/SETUP.md](docs/SETUP.md). Install PostgreSQL 18 locally, create an `arcticshift` database and database user, copy `.env.example` to `.env.local`, set `DATABASE_URL` and the Auth0/encryption secrets, then run `npm install`, `npm run db:deploy`, and `npm run dev`.
+See [docs/SETUP.md](docs/SETUP.md). Install PostgreSQL 18 locally, create an `arcticshift` database and database user, copy `.env.example` to `.env`, set `DATABASE_URL` and the Auth0/encryption secrets, then run `npm install`, `npm run db:deploy`, and `npm run dev`.
 
 ## Live service requirements and known limitations
 
