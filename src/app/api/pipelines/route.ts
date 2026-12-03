@@ -1,6 +1,6 @@
 import { requireOrg, writers } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { engineFor } from '@/lib/airbyte/client';
+import { AirbyteApiError, engineFor } from '@/lib/airbyte/client';
 import { buildConfiguredStreams } from '@/lib/airbyte/connection-config';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -85,7 +85,6 @@ export async function POST(request: Request) {
       namespaceDefinition: values.namespaceDefinition,
       ...(values.namespaceDefinition === 'custom_format' && values.namespaceFormat ? { namespaceFormat: values.namespaceFormat } : {}),
       nonBreakingSchemaUpdatesBehavior: values.nonBreakingSchemaUpdatesBehavior,
-      dataResidency: values.dataResidency,
       configurations: { streams: configuredStreams },
     };
     const external = await client.request<{ connectionId?: string }>('connections', {
@@ -111,8 +110,16 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({ pipeline }, { status: 201 });
   } catch (error) {
+    const upstream = error instanceof AirbyteApiError ? {
+      upstreamStatus: error.status,
+      upstreamPath: error.path,
+    } : {};
     return NextResponse.json({
-      error: { code: 'AIRBYTE_CONNECTION_CREATE_FAILED', message: error instanceof Error ? error.message : 'Airbyte connection creation failed.' },
-    }, { status: 502 });
+      error: {
+        code: error instanceof AirbyteApiError ? 'AIRBYTE_CONNECTION_CREATE_FAILED' : 'PIPELINE_PERSISTENCE_FAILED',
+        message: error instanceof Error ? error.message : 'Pipeline creation failed.',
+        ...upstream,
+      },
+    }, { status: error instanceof AirbyteApiError ? 502 : 500 });
   }
 }
