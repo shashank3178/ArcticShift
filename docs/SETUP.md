@@ -38,7 +38,9 @@ Copy-Item .env.example .env
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Set `DATABASE_URL`, `APP_BASE_URL`, `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET`, and a 64-hex-character `APP_ENCRYPTION_KEY`. Generate separate random values for the two secrets. Never commit secrets.
+Set `DATABASE_URL`, `APP_BASE_URL`, `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET`, and `APP_ENCRYPTION_KEY`. The encryption key must be exactly 64 hexadecimal characters (32 random bytes); do not leave the example placeholder in place. Generate it with the command above and paste its output as the value of `APP_ENCRYPTION_KEY` in your root `.env` file. Generate separate random values for `AUTH0_SECRET` and `APP_ENCRYPTION_KEY`. Keep the encryption key stable: changing it makes previously encrypted Airbyte credentials unreadable. If you have not saved any installations yet, you can safely generate a new key now. Never commit secrets.
+
+If the key is missing or malformed, the server reports a validation error naming `APP_ENCRYPTION_KEY` and the required format. Fix the value in `.env`, then fully restart the Next.js development server so it reloads the environment.
 
 ## Install, migrate, and run
 
