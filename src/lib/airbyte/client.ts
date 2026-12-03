@@ -87,17 +87,18 @@ export class MigrationEngineClient {
   async request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const cleanPath = path.replace(/^\/+/, '');
     const url = `${this.base}/${cleanPath}`;
-    const call = (token?: string) => fetch(url, {
-      ...init,
-      headers: {
-        accept: 'application/json',
-        ...(init.body ? { 'content-type': 'application/json' } : {}),
-        ...init.headers,
-        ...(token ? { authorization: `Bearer ${token}` } : {}),
-      },
-      cache: 'no-store',
-      signal: init.signal ?? AbortSignal.timeout(25_000),
-    });
+    const call = (token?: string) => {
+      const headers = new Headers(init.headers);
+      headers.set('accept', 'application/json');
+      if (init.body && !headers.has('content-type')) headers.set('content-type', 'application/json');
+      if (token) headers.set('authorization', `Bearer ${token}`);
+      return fetch(url, {
+        ...init,
+        headers,
+        cache: 'no-store',
+        signal: init.signal ?? AbortSignal.timeout(25_000),
+      });
+    };
 
     let response = await call(await this.getToken());
     if (response.status === 401) {
