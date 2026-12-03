@@ -169,6 +169,7 @@ model Pipeline {
   sourceIntegrationId   String
   destinationIntegrationId String
   externalConnectionId  String
+  configuration         Json?
   status                PipelineStatus @default(ACTIVE)
   schedule              Json?
   createdAt             DateTime       @default(now())
