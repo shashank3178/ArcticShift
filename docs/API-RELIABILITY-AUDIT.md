@@ -52,6 +52,19 @@ Repository writes do not provide access to the developer's local PostgreSQL, Aut
 
 The app intentionally does not label a newly created source/destination as connected. Airbyte's connector validation is performed as part of connector setup or job execution, depending on connector/API capability; a generic test endpoint is not assumed for every connector.
 
+## Remaining engineering gaps
+
+These are deliberately not represented as completed:
+
+- API error envelopes are improved in the touched routes, but older routes still need migration to one shared response helper and consistent error codes.
+- Token refresh after 401 and request timeouts are implemented; general 429/5xx retry with backoff and rate-limit headers remains to be added. POST requests should not be blindly retried because they can create duplicate resources.
+- Installation and integration deletion are available with dependency checks; editing an installation, rotating credentials, and updating existing Airbyte connectors are not yet exposed.
+- Dynamic JSON Schema forms depend on a definition response containing a specification. Standard connector configuration may still require connector-specific JSON; a generic specification lookup is not assumed.
+- Self-managed Airbyte deployments with authentication disabled are not supported by the current credential-required installation schema.
+- Self-managed endpoint URLs are constrained to HTTPS (except localhost during development), but production deployments should add an operator-managed host allowlist / network egress policy. Private Airbyte hosts are valid deployment targets, so a blanket private-IP block would break legitimate installations.
+- Workspace resource pagination is bounded to 2,000 rows per resource request. Larger workspaces should expose a paginated UI rather than silently presenting the entire catalog as unbounded.
+- A complete organization switcher is not present; current auth selects the user's first organization membership.
+
 ## Local verification checklist
 
 Run from the repository root:
