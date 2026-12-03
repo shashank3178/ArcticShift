@@ -97,6 +97,18 @@ export default function Connections() {
     }
   }
 
+  async function remove(id: string) {
+    if (!confirm('Delete this Airbyte installation? It must have no source or destination integrations.')) return;
+    setMsg('');
+    try {
+      const response = await fetch('/api/engine-installations/' + encodeURIComponent(id), { method: 'DELETE', signal: AbortSignal.timeout(30000) });
+      const data = await readResponse(response);
+      if (!response.ok) throw new Error(data.error?.message || 'Could not delete installation.');
+      setMsg('Installation deleted.');
+      await load();
+    } catch (error) { setMsg(error instanceof Error ? error.message : 'Could not delete installation.'); }
+  }
+
   async function test(id: string) {
     setTestingId(id);
     setMsg('Testing Airbyte connectivity…');
@@ -204,6 +216,7 @@ export default function Connections() {
               <div className="text-[11px] muted mt-1">Last check: {item.lastHealthCheck ? new Date(item.lastHealthCheck).toLocaleString() : 'Never'} · Last success: {item.lastSuccessAt ? new Date(item.lastSuccessAt).toLocaleString() : 'Not verified'}</div>
               <div className="text-[11px] mt-1 font-semibold" style={{ color: item.lastSuccessAt && (!item.lastHealthCheck || new Date(item.lastSuccessAt) >= new Date(item.lastHealthCheck)) ? 'var(--teal)' : 'var(--muted)' }}>{item.lastSuccessAt && (!item.lastHealthCheck || new Date(item.lastSuccessAt) >= new Date(item.lastHealthCheck)) ? 'HEALTHY' : item.lastHealthCheck ? 'CHECK FAILED / NEEDS RETEST' : 'NOT TESTED'}</div>
             </div>
+            <button className="btn" onClick={() => remove(item.id)}>Delete</button>
             <button className="btn" disabled={testingId !== null} onClick={() => test(item.id)}>
               {testingId === item.id ? 'Testing…' : 'Test connectivity'}
             </button>
