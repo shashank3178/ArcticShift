@@ -62,6 +62,8 @@ export function validateSchemaValue(schema: JsonSchema, value: Record<string, un
       errors.push(...validateSchemaValue(field, current as Record<string, unknown>, `${path}${key}.`));
     }
     if (field.type === 'integer' && !Number.isInteger(current)) errors.push(`${path}${key} must be an integer`);
+    if (field.type === 'array' && !Array.isArray(current)) errors.push(`${path}${key} must be a JSON array`);
+    if (field.type === 'object' && (typeof current !== 'object' || Array.isArray(current))) errors.push(`${path}${key} must be an object`);
     if (field.type === 'number' && (typeof current !== 'number' || !Number.isFinite(current))) errors.push(`${path}${key} must be a number`);
     if (field.type === 'boolean' && typeof current !== 'boolean') errors.push(`${path}${key} must be true or false`);
     if (field.enum && !field.enum.includes(current)) errors.push(`${path}${key} has an invalid value`);
