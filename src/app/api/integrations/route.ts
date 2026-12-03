@@ -88,7 +88,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ integration }, { status: 201 });
   } catch (error) {
     return NextResponse.json({
-      error: { code: 'AIRBYTE_RESOURCE_CREATE_FAILED', message: error instanceof Error ? error.message : 'the connected service connector creation failed.' },
+      error: { code: 'DATA_RESOURCE_CREATE_FAILED', message: error instanceof Error ? error.message : 'data connector creation failed.' },
     }, { status: 502 });
   }
 }
