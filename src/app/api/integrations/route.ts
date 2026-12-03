@@ -1,6 +1,6 @@
 import { requireOrg, writers } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { engineFor } from '@/lib/airbyte/client';
+import { engineFor } from '@/lib/data-service/client';
 import { resourceSchema } from '@/lib/validation';
 import { NextResponse } from 'next/server';
 
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     db.engineInstallation.findFirst({ where: { id: values.installationId, organizationId: auth.org.id, enabled: true } }),
   ]);
   if (!project || !installation) {
-    return NextResponse.json({ error: { code: 'RESOURCE_NOT_FOUND', message: 'Project or Airbyte installation not found.' } }, { status: 404 });
+    return NextResponse.json({ error: { code: 'RESOURCE_NOT_FOUND', message: 'Project or the connected service installation not found.' } }, { status: 404 });
   }
   if (!installation.workspaceId) {
     return NextResponse.json({ error: { code: 'WORKSPACE_REQUIRED', message: 'Configure a workspace ID on this installation first.' } }, { status: 400 });
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
       body: JSON.stringify(body),
     });
     const externalResourceId = String(external[direction === 'SOURCE' ? 'sourceId' : 'destinationId'] ?? '');
-    if (!externalResourceId) throw new Error('Airbyte did not return a connector ID.');
+    if (!externalResourceId) throw new Error('the connected service did not return a connector ID.');
 
     const integration = await db.integration.create({
       data: {
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
         connectorDefinitionId: values.definitionId,
         direction,
         externalResourceId,
-        // Creation means Airbyte accepted the resource, not that its database connection was tested.
+        // Creation means the connected service accepted the resource, not that its database connection was tested.
         status: 'UNKNOWN',
       },
     });
@@ -88,7 +88,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ integration }, { status: 201 });
   } catch (error) {
     return NextResponse.json({
-      error: { code: 'AIRBYTE_RESOURCE_CREATE_FAILED', message: error instanceof Error ? error.message : 'Airbyte connector creation failed.' },
+      error: { code: 'AIRBYTE_RESOURCE_CREATE_FAILED', message: error instanceof Error ? error.message : 'the connected service connector creation failed.' },
     }, { status: 502 });
   }
 }
