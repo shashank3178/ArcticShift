@@ -23,8 +23,8 @@ export default async function Settings() {
       </section>
       <div className="grid gap-4 md:grid-cols-2">
         <Link href="/projects" className="surface flex items-start gap-3 p-5 transition hover:border-blue-300"><FolderKanban size={20} style={{ color: 'var(--blue)' }}/><div className="flex-1"><h3 className="text-sm font-semibold">Project management</h3><p className="mt-1 text-xs leading-5 muted">Create projects, organize integrations, and manage migration pipelines.</p></div><ArrowUpRight size={16} className="muted"/></Link>
-        <div className="surface flex items-start gap-3 p-5"><KeyRound size={20} style={{ color: 'var(--blue)' }}/><div><h3 className="text-sm font-semibold">Sign-in and credentials</h3><p className="mt-1 text-xs leading-5 muted">Account authentication is managed by Auth0. Airbyte credentials are encrypted and managed separately under Connections.</p></div></div>
-        <div className="surface flex items-start gap-3 p-5 md:col-span-2"><ShieldCheck size={20} style={{ color: 'var(--teal)' }}/><div><h3 className="text-sm font-semibold">Security</h3><p className="mt-1 text-xs leading-5 muted">Never share database passwords, Airbyte client secrets, or encryption keys in support requests. Rotate credentials at their provider if they are exposed.</p></div></div>
+        <div className="surface flex items-start gap-3 p-5"><KeyRound size={20} style={{ color: 'var(--blue)' }}/><div><h3 className="text-sm font-semibold">Sign-in and credentials</h3><p className="mt-1 text-xs leading-5 muted">Account authentication is managed by Auth0. the data service credentials are encrypted and managed separately under Connections.</p></div></div>
+        <div className="surface flex items-start gap-3 p-5 md:col-span-2"><ShieldCheck size={20} style={{ color: 'var(--teal)' }}/><div><h3 className="text-sm font-semibold">Security</h3><p className="mt-1 text-xs leading-5 muted">Never share database passwords, the data service client secrets, or encryption keys in support requests. Rotate credentials at their provider if they are exposed.</p></div></div>
       </div>
     </div>
   );
