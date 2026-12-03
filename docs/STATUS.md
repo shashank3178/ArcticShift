@@ -10,7 +10,7 @@ ArcticShift now includes an end-to-end application flow for creating Airbyte-bac
 - Create a real Airbyte connection with explicit stream configuration.
 - Start a real sync using `POST /v1/jobs` with `jobType: sync`, persist the returned job ID, and refresh job status from the Airbyte API.
 
-This is an integration implementation, not a certified production release. No live Airbyte credentials or database were supplied in this workspace, so the upstream workflow and application build have not been executed here. Validate with a non-production Airbyte workspace before using real customer data.
+This is an integration implementation, not a certified production release. GitHub Actions runs TypeScript checks, tests, and a production build on pushes and pull requests. No live Airbyte credentials or database were supplied in this workspace, so the upstream workflow and application build have not been executed here. Validate with a non-production Airbyte workspace before using real customer data.
 
 Remaining production work includes: connector-spec-driven dynamic forms and preflight validation (the public API does not expose the legacy check-connection operation); OAuth connector authorization flows; more complete stream mode/primary-key compatibility validation; job log/attempt detail and polling; organization switcher and member administration; full audit coverage; distributed rate limiting/token cache; automated database/auth/tenant-isolation/E2E tests; CI deployment verification; and production hardening.
 
