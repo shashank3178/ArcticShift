@@ -1,6 +1,6 @@
 import { requireOrg, writers, admins } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { engineFor } from '@/lib/airbyte/client';
+import { engineFor } from '@/lib/data-service/client';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
