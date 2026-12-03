@@ -2,12 +2,12 @@
 
 ## Phase 1 progress
 
-The application has a runnable local setup path and a CI workflow that now checks TypeScript, Prisma Client generation, database migrations against PostgreSQL, unit tests, and the production build.
+The application has a local PostgreSQL setup path and a CI workflow that checks TypeScript, Prisma Client generation, database migrations against PostgreSQL, unit tests, and the production build.
 
 Implemented in the repository:
 
 - Auth0-managed login/logout and protected application routes, with first-workspace onboarding.
-- PostgreSQL/Prisma schema and initial migration, Docker Compose database, and encrypted Airbyte application credentials.
+- PostgreSQL/Prisma schema and initial migration, with local PostgreSQL development setup and encrypted Airbyte application credentials.
 - Organization-scoped API handlers and role checks for projects, installations, and connector resources.
 - Airbyte Cloud and authenticated self-managed installation setup. Self-managed URLs are normalized to the supported `/api/public/v1` base path.
 - Installation health check now verifies that the configured workspace ID is actually accessible to the configured Airbyte application.
