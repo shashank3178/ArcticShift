@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Plus, Play, RefreshCw, Activity, Pencil, Trash2, Database } from 'lucide-react';
 
@@ -13,8 +13,9 @@ function bytes(value: string | number | null | undefined) {
 function count(value: string | number | null | undefined) { return value == null ? 'Not reported' : new Intl.NumberFormat().format(Number(value)); }
 export default function Pipelines() {
  const [rows,setRows]=useState<any[]>([]),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState('');
- async function load(){try{const r=await fetch('/api/pipelines',{cache:'no-store'});const j=await r.json();if(!r.ok)throw new Error(j.error?.message??'Unable to load pipelines.');setRows(j.pipelines??[]);setError('');}catch(e){setError(e instanceof Error?e.message:'Unable to load pipelines.');}}
- useEffect(()=>{load()},[]);
+ async function load(){try{const r=await fetch('/api/pipelines',{cache:'no-store'});const j=await r.json();if(!r.ok)throw new Error(j.error?.message??'Unable to load pipelines.');const list=j.pipelines??[];setRows(list);setError('');return list;}catch(e){setError(e instanceof Error?e.message:'Unable to load pipelines.');return [];}}
+ const polling=useRef(false);
+ useEffect(()=>{let stopped=false;const tick=async()=>{if(polling.current||stopped)return;polling.current=true;try{const list=await load();const active=list.flatMap((p:any)=>{const job=p.jobs?.[0];return job&&['PENDING','QUEUED','RUNNING'].includes(job.status)?[job.id]:[];});if(active.length){await Promise.all(active.map((id:string)=>fetch('/api/jobs/'+encodeURIComponent(id),{cache:'no-store'}).catch(()=>null)));if(!stopped)await load();}}finally{polling.current=false;}};void tick();const timer=window.setInterval(()=>void tick(),1000);return()=>{stopped=true;window.clearInterval(timer);};},[]);
  async function run(id:string){setBusy(id);setError('');setNotice('');try{const r=await fetch('/api/pipelines/'+id+'/run',{method:'POST'});const j=await r.json();if(!r.ok)throw new Error(j.error?.message??'Could not start this pipeline.');setNotice('Sync started. Open its monitor to follow live progress.');await load();}catch(e){setError(e instanceof Error?e.message:'Could not start pipeline.');}finally{setBusy('');}}
  async function refresh(jobId:string){setBusy(jobId);setError('');try{const r=await fetch('/api/jobs/'+jobId,{cache:'no-store'});const j=await r.json();if(!r.ok)throw new Error(j.error?.message??'Could not refresh job status.');if(j.warning)throw new Error('Live status is temporarily unavailable. Showing the last saved metrics.');await load();}catch(e){setError(e instanceof Error?e.message:'Could not refresh job.');}finally{setBusy('');}}
  async function rename(p:any){const name=window.prompt('New pipeline name',p.name);if(name==null||name.trim()===p.name)return;setBusy(p.id);setError('');try{const r=await fetch('/api/pipelines/'+p.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({name})});const j=await r.json();if(!r.ok)throw new Error(j.error?.message??'Could not rename pipeline.');setNotice('Pipeline renamed.');await load();}catch(e){setError(e instanceof Error?e.message:'Could not rename pipeline.');}finally{setBusy('');}}
