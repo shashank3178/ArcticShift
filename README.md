@@ -12,11 +12,11 @@ A multi-tenant data migration control plane built with Next.js, TypeScript, Post
 - AES-256-GCM encryption for per-installation API credentials
 - Server-side Airbyte public API token handling, workspace connector metadata, source/destination creation, and JSON-Schema-driven connector form rendering when a specification is available
 - Responsive ArcticShift-branded dashboard, projects, installations, integrations, pipeline and activity views
-- Docker Compose for PostgreSQL and grouped setup, architecture, REST API, and integration documentation under docs/
+- Local PostgreSQL development setup and grouped setup, architecture, REST API, and integration documentation under docs/
 
 ## Quick start
 
-See [docs/SETUP.md](docs/SETUP.md). Copy `.env.example` to `.env.local`, set Auth0 and encryption secrets, start PostgreSQL with `docker compose up -d db`, run `npm install`, `npm run db:deploy`, then `npm run dev`.
+See [docs/SETUP.md](docs/SETUP.md). Install PostgreSQL 18 locally, create an `arcticshift` database and database user, copy `.env.example` to `.env.local`, set `DATABASE_URL` and the Auth0/encryption secrets, then run `npm install`, `npm run db:deploy`, and `npm run dev`.
 
 ## Live service requirements and known limitations
 
