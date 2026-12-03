@@ -2,12 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { buildConfiguredStreams } from './connection-config';
 
 describe('Airbyte public v1 connection stream payloads', () => {
-  it('uses flat stream configuration fields', () => {
+  it('uses the combined sync mode enum expected by the public API', () => {
     expect(buildConfiguredStreams([{ name: 'orders', namespace: 'public', syncMode: 'full_refresh_append' }])).toEqual([{
       name: 'orders',
       namespace: 'public',
-      syncMode: 'full_refresh',
-      destinationSyncMode: 'append',
+      syncMode: 'full_refresh_append',
     }]);
   });
 
@@ -15,19 +14,19 @@ describe('Airbyte public v1 connection stream payloads', () => {
     expect(() => buildConfiguredStreams([{ name: 'orders', syncMode: 'incremental_append' }])).toThrow(/cursor field/);
   });
 
-  it('allows Airbyte to use a source-defined cursor without sending a user cursor', () => {
+  it('supports source-defined cursor fields', () => {
     expect(buildConfiguredStreams([{
       name: 'orders',
       syncMode: 'incremental_append',
       sourceDefinedCursorField: true,
     }])).toEqual([{
       name: 'orders',
-      syncMode: 'incremental',
-      destinationSyncMode: 'append',
+      syncMode: 'incremental_append',
+      sourceDefinedCursorField: true,
     }]);
   });
 
-  it('requires a primary key for deduplicated syncs when the source does not define the cursor', () => {
+  it('requires a primary key for incremental deduplication with a user-defined cursor', () => {
     expect(() => buildConfiguredStreams([{
       name: 'orders',
       syncMode: 'incremental_deduped_history',
@@ -35,7 +34,7 @@ describe('Airbyte public v1 connection stream payloads', () => {
     }])).toThrow(/primary key/);
   });
 
-  it('preserves cursor and composite primary-key fields for user-defined cursor streams', () => {
+  it('preserves cursor and composite primary-key fields', () => {
     expect(buildConfiguredStreams([{
       name: 'orders',
       syncMode: 'incremental_deduped_history',
@@ -43,8 +42,7 @@ describe('Airbyte public v1 connection stream payloads', () => {
       primaryKey: [['tenant_id'], ['order_id']],
     }])[0]).toEqual({
       name: 'orders',
-      syncMode: 'incremental',
-      destinationSyncMode: 'append_dedup',
+      syncMode: 'incremental_deduped_history',
       cursorField: ['updated_at'],
       primaryKey: [['tenant_id'], ['order_id']],
     });
@@ -58,8 +56,8 @@ describe('Airbyte public v1 connection stream payloads', () => {
       primaryKey: [['id']],
     }])[0]).toEqual({
       name: 'orders',
-      syncMode: 'incremental',
-      destinationSyncMode: 'append_dedup',
+      syncMode: 'incremental_deduped_history',
+      sourceDefinedCursorField: true,
     });
   });
 });
