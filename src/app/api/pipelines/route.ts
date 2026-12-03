@@ -66,8 +66,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: { code: 'CONNECTOR_UNAVAILABLE', message: 'A connector is marked failed. Review it in Integrations before creating a pipeline.' } }, { status: 409 });
   }
 
+  let configuredStreams: ReturnType<typeof buildConfiguredStreams>;
   try {
-    const configuredStreams = buildConfiguredStreams(values.configurations.streams);
+    configuredStreams = buildConfiguredStreams(values.configurations.streams);
+  } catch (error) {
+    return NextResponse.json({
+      error: { code: 'INVALID_STREAM_CONFIGURATION', message: error instanceof Error ? error.message : 'Invalid stream configuration.' },
+    }, { status: 400 });
+  }
+
+  try {
     const client = await engineFor(auth.org.id, source.installationId);
     const body = {
       name: values.name,
