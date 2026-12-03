@@ -45,6 +45,6 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ job }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Could not start the connected service sync.';
-    return NextResponse.json({ error: { code: 'AIRBYTE_SYNC_START_FAILED', message } }, { status: 502 });
+    return NextResponse.json({ error: { code: 'DATA_SYNC_START_FAILED', message } }, { status: 502 });
   }
 }
