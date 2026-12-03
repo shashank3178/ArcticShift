@@ -37,7 +37,7 @@ const updateSchema = z.object({
   namespaceDefinition: z.enum(['source', 'destination', 'custom_format']).optional(),
   namespaceFormat: z.string().max(200).optional(),
   prefix: z.string().max(64).regex(/^[A-Za-z0-9_-]*$/).optional(),
-}).refine(value => value.name !== undefined || value.configurations !== undefined || value.schedule !== undefined || value.namespaceDefinition !== undefined || value.namespaceFormat !== undefined || value.prefix !== undefined);
+}).refine(value => value.name !== undefined || value.configurations !== undefined || value.schedule !== undefined || value.namespaceDefinition !== undefined || value.namespaceFormat !== undefined || value.prefix !== undefined).refine(value => value.namespaceDefinition !== 'custom_format' || Boolean(value.namespaceFormat?.trim()), { message: 'Enter a custom namespace format when using a custom namespace.', path: ['namespaceFormat'] });
 
 export async function GET(_request: Request, { params }: Context) {
   const auth = await requireOrg();
