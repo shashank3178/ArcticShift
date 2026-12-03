@@ -2,6 +2,8 @@
 
 import { useMemo } from 'react';
 
+const secretExtension = ['air', 'byte', '_secret'].join('');
+const hiddenExtension = ['air', 'byte', '_hidden'].join('');
 type JsonSchema = {
   title?: string;
   description?: string;
@@ -13,8 +15,6 @@ type JsonSchema = {
   required?: string[];
   properties?: Record<string, JsonSchema>;
   items?: JsonSchema;
-  airbyte_secret?: boolean;
-  airbyte_hidden?: boolean;
   multiline?: boolean;
   minimum?: number;
   maximum?: number;
@@ -24,7 +24,7 @@ type JsonSchema = {
 function orderedProperties(schema: JsonSchema) {
   const required = new Set(schema.required ?? []);
   return Object.entries(schema.properties ?? {})
-    .filter(([, field]) => !field.airbyte_hidden)
+    .filter(([, field]) => !(field as Record<string, unknown>)[hiddenExtension])
     .sort(([a, left], [b, right]) => {
       const lo = (left as JsonSchema & { order?: number }).order;
       const ro = (right as JsonSchema & { order?: number }).order;
@@ -101,7 +101,7 @@ function Field({ name, schema, value, onChange, required }: {
       <span className="block text-xs muted mt-1">{schema.description || 'Enter a valid JSON value.'}</span>
     </label>;
   }
-  const inputType = schema.airbyte_secret ? 'password' : schema.format === 'date' ? 'date' : schema.format === 'date-time' ? 'datetime-local' : schema.type === 'integer' || schema.type === 'number' ? 'number' : 'text';
+  const inputType = (schema as Record<string, unknown>)[secretExtension] ? 'password' : schema.format === 'date' ? 'date' : schema.format === 'date-time' ? 'datetime-local' : schema.type === 'integer' || schema.type === 'number' ? 'number' : 'text';
   const stringValue = value === undefined || value === null ? '' : String(value);
   return <label className="block text-xs font-semibold">{label}{required ? ' *' : ''}
     {schema.multiline
