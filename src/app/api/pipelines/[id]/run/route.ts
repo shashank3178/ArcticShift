@@ -1,1 +1,20 @@
-import {requireOrg,writers} from '@/lib/auth';import {db} from '@/lib/db';import {NextResponse} from 'next/server';export async function POST(_r:Request,{params}:{params:Promise<{id:string}>}){const a=await requireOrg(writers);if(a.error)return a.error;const {id}=await params;const p=await db.pipeline.findFirst({where:{id,organizationId:a.org.id}});if(!p)return NextResponse.json({error:{message:'Pipeline not found'}},{status:404});return NextResponse.json({error:{code:'UPSTREAM_CAPABILITY_UNAVAILABLE',message:'The current official public API reference does not document a job-create/sync-trigger endpoint. ArcticShift will not call an undocumented route or report a simulated run. Triggering sync is unavailable for this installation/API version.'}},{status:501});}
+import {requireOrg,writers} from '@/lib/auth';
+import {db} from '@/lib/db';
+import {engineFor} from '@/lib/airbyte/client';
+import {NextResponse} from 'next/server';
+
+export async function POST(_req:Request,{params}:{params:Promise<{id:string}>}){
+ const a=await requireOrg(writers);if(a.error)return a.error;
+ const {id}=await params;
+ const pipeline=await db.pipeline.findFirst({where:{id,organizationId:a.org.id},include:{source:{select:{installationId:true}},destination:{select:{installationId:true}}}});
+ if(!pipeline)return NextResponse.json({error:{message:'Pipeline not found'}},{status:404});
+ if(pipeline.source.installationId!==pipeline.destination.installationId)return NextResponse.json({error:{message:'Pipeline resources are not on the same installation'}},{status:400});
+ try{
+  const client=await engineFor(a.org.id,pipeline.source.installationId);
+  const external=await client.request<{jobId:string;status?:string;jobType?:string}>('jobs',{method:'POST',body:JSON.stringify({connectionId:pipeline.externalConnectionId,jobType:'sync'})});
+  if(!external.jobId)throw new Error('Airbyte did not return a job ID');
+  const job=await db.jobRun.create({data:{organizationId:a.org.id,pipelineId:pipeline.id,externalJobId:external.jobId,status:'PENDING',jobType:'sync'}});
+  await db.pipeline.update({where:{id:pipeline.id},data:{status:'ACTIVE'}});
+  return NextResponse.json({job},{status:201});
+ }catch(e){return NextResponse.json({error:{message:e instanceof Error?e.message:'Could not start Airbyte sync'}},{status:502});}
+}
