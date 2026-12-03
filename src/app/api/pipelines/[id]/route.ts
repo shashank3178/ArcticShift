@@ -1,28 +1,65 @@
 import { requireOrg, writers, admins } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { engineFor } from '@/lib/data-service/client';
+import { buildConfiguredStreams } from '@/lib/data-service/connection-config';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
 type Context = { params: Promise<{ id: string }> };
-const renameSchema = z.object({ name: z.string().trim().min(2).max(100) });
+const updateSchema = z.object({
+  name: z.string().trim().min(2).max(100).optional(),
+  configurations: z.object({ streams: z.array(z.record(z.string(), z.unknown())).min(1) }).optional(),
+  schedule: z.object({ scheduleType: z.enum(['manual', 'cron', 'basic']), cronExpression: z.string().optional() }).optional(),
+}).refine(value => value.name !== undefined || value.configurations !== undefined || value.schedule !== undefined);
+
+export async function GET(_request: Request, { params }: Context) {
+  const auth = await requireOrg();
+  if (auth.error) return auth.error;
+  const { id } = await params;
+  const pipeline = await db.pipeline.findFirst({
+    where: { id, organizationId: auth.org.id },
+    include: {
+      project: { select: { id: true, name: true } },
+      source: { select: { id: true, name: true, connectorType: true, installationId: true } },
+      destination: { select: { id: true, name: true, connectorType: true, installationId: true } },
+    },
+  });
+  return pipeline ? NextResponse.json({ pipeline }) : NextResponse.json({ error: { message: 'Pipeline not found in this workspace.' } }, { status: 404 });
+}
 
 export async function PATCH(request: Request, { params }: Context) {
   const auth = await requireOrg(writers);
   if (auth.error) return auth.error;
   const { id } = await params;
-  const parsed = renameSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: { message: 'Enter a pipeline name between 2 and 100 characters.' } }, { status: 400 });
+  const parsed = updateSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: { message: 'Provide a valid pipeline name, stream configuration or schedule.' } }, { status: 400 });
   const pipeline = await db.pipeline.findFirst({ where: { id, organizationId: auth.org.id }, include: { source: { select: { installationId: true } } } });
   if (!pipeline) return NextResponse.json({ error: { message: 'Pipeline not found in this workspace.' } }, { status: 404 });
+  let streams: ReturnType<typeof buildConfiguredStreams> | undefined;
+  try {
+    if (parsed.data.configurations) streams = buildConfiguredStreams(parsed.data.configurations.streams);
+  } catch (error) {
+    return NextResponse.json({ error: { message: error instanceof Error ? error.message : 'The selected stream configuration is invalid.' } }, { status: 400 });
+  }
   try {
     const client = await engineFor(auth.org.id, pipeline.source.installationId);
-    await client.request(`connections/${encodeURIComponent(pipeline.externalConnectionId)}`, { method: 'PATCH', body: JSON.stringify({ name: parsed.data.name }) });
-    const updated = await db.pipeline.update({ where: { id }, data: { name: parsed.data.name } });
-    await db.auditEvent.create({ data: { organizationId: auth.org.id, userId: auth.user.id, action: 'pipeline.renamed', resourceType: 'Pipeline', resourceId: id } });
+    const body = {
+      ...(parsed.data.name ? { name: parsed.data.name } : {}),
+      ...(streams ? { configurations: { streams } } : {}),
+      ...(parsed.data.schedule ? { schedule: parsed.data.schedule } : {}),
+    };
+    await client.request(`connections/${encodeURIComponent(pipeline.externalConnectionId)}`, { method: 'PATCH', body: JSON.stringify(body) });
+    const updated = await db.pipeline.update({
+      where: { id },
+      data: {
+        ...(parsed.data.name ? { name: parsed.data.name } : {}),
+        ...(parsed.data.schedule ? { schedule: parsed.data.schedule } : {}),
+      },
+    });
+    await db.auditEvent.create({ data: { organizationId: auth.org.id, userId: auth.user.id, action: streams ? 'pipeline.configuration.updated' : 'pipeline.updated', resourceType: 'Pipeline', resourceId: id } });
     return NextResponse.json({ pipeline: updated });
   } catch (error) {
-    return NextResponse.json({ error: { message: error instanceof Error ? error.message : 'Could not rename the pipeline. The remote connection was not changed.' } }, { status: 502 });
+    return NextResponse.json({ error: { message: error instanceof Error ? error.message : 'Could not update the pipeline. The saved configuration was kept.' } }, { status: 502 });
   }
 }
 
