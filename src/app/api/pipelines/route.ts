@@ -17,7 +17,8 @@ const schema = z.object({
     cronExpression: z.string().optional(),
   }).default({ scheduleType: 'manual' }),
   namespaceDefinition: z.enum(['source', 'destination', 'custom_format']).default('destination'),
-  namespaceFormat: z.string().optional(),
+  namespaceFormat: z.string().max(200).optional(),
+  prefix: z.string().max(64).regex(/^[A-Za-z0-9_-]*$/).optional(),
   nonBreakingSchemaUpdatesBehavior: z.enum(['ignore', 'disable_connection', 'propagate_columns', 'propagate_fully']).default('ignore'),
   dataResidency: z.enum(['auto', 'us', 'eu']).default('auto'),
   configurations: z.object({ streams: z.array(z.record(z.string(), z.unknown())).min(1) }),
@@ -85,6 +86,7 @@ export async function POST(request: Request) {
       schedule: values.schedule,
       namespaceDefinition: values.namespaceDefinition,
       ...(values.namespaceDefinition === 'custom_format' && values.namespaceFormat ? { namespaceFormat: values.namespaceFormat } : {}),
+      ...(values.prefix ? { prefix: values.prefix } : {}),
       nonBreakingSchemaUpdatesBehavior: values.nonBreakingSchemaUpdatesBehavior,
       configurations: { streams: configuredStreams },
     };
@@ -103,7 +105,7 @@ export async function POST(request: Request) {
         sourceIntegrationId: source.id,
         destinationIntegrationId: destination.id,
         externalConnectionId: external.connectionId,
-        configuration: values.configurations as Prisma.InputJsonValue,
+        configuration: { ...values.configurations, namespaceDefinition: values.namespaceDefinition, ...(values.namespaceFormat ? { namespaceFormat: values.namespaceFormat } : {}), ...(values.prefix ? { prefix: values.prefix } : {}) } as Prisma.InputJsonValue,
         schedule: values.schedule,
       },
     });
