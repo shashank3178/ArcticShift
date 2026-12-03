@@ -26,6 +26,28 @@ export async function POST(req:Request){
   let baseUrl='https://api.airbyte.com/v1';
   try{if(p.data.deploymentType==='SELF_MANAGED')baseUrl=normalizeBaseUrl(p.data.baseUrl);}
   catch(e){return NextResponse.json({error:{message:e instanceof Error?e.message:'Invalid API base URL'}},{status:400});}
-  const installation=await db.engineInstallation.create({data:{organizationId:a.org.id,name:p.data.name,deploymentType:p.data.deploymentType,baseUrl,workspaceId:p.data.workspaceId,encryptedClientId:encrypt(p.data.clientId),encryptedClientSecret:encrypt(p.data.clientSecret)}});
-  return NextResponse.json({installation:{id:installation.id,name:installation.name,baseUrl:installation.baseUrl}},{status:201});
+  const duplicate = await db.engineInstallation.findFirst({
+    where: { organizationId: a.org.id, enabled: true, OR: [{ name: p.data.name }, { baseUrl, workspaceId: p.data.workspaceId }] },
+    select: { id: true, name: true },
+  });
+  if (duplicate) {
+    return NextResponse.json({ error: { code: 'DUPLICATE_INSTALLATION', message: 'An installation with this name or Airbyte workspace is already configured.' } }, { status: 409 });
+  }
+  try {
+    const installation = await db.engineInstallation.create({ data: {
+      organizationId: a.org.id,
+      name: p.data.name,
+      deploymentType: p.data.deploymentType,
+      baseUrl,
+      workspaceId: p.data.workspaceId,
+      encryptedClientId: encrypt(p.data.clientId),
+      encryptedClientSecret: encrypt(p.data.clientSecret),
+    } });
+    await db.auditEvent.create({
+      data: { organizationId: a.org.id, userId: a.user.id, action: 'airbyte.installation.created', resourceType: 'EngineInstallation', resourceId: installation.id },
+    });
+    return NextResponse.json({ installation: { id: installation.id, name: installation.name, baseUrl: installation.baseUrl } }, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: { code: 'INSTALLATION_SAVE_FAILED', message: 'Could not save the Airbyte installation. Check the server logs and database connection.' } }, { status: 500 });
+  }
 }
