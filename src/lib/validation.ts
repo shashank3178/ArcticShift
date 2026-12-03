@@ -1,0 +1,4 @@
+import {z} from 'zod';
+export const projectSchema=z.object({name:z.string().trim().min(2).max(80),description:z.string().max(500).optional().nullable()});
+export const installationSchema=z.object({name:z.string().trim().min(2).max(80),deploymentType:z.enum(['CLOUD','SELF_MANAGED']),baseUrl:z.string().url(),workspaceId:z.string().optional().nullable(),clientId:z.string().min(1),clientSecret:z.string().min(1)}).superRefine((v,c)=>{const u=new URL(v.baseUrl);if(u.protocol!=='https:'&&!(process.env.NODE_ENV!=='production'&&u.hostname==='localhost'))c.addIssue({code:'custom',path:['baseUrl'],message:'HTTPS is required except localhost in development'});});
+export const resourceSchema=z.object({projectId:z.string(),installationId:z.string(),name:z.string().min(1).max(100),definitionId:z.string().uuid().optional(),connectorType:z.string().optional(),configuration:z.record(z.string(),z.unknown())});

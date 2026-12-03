@@ -1,0 +1,1 @@
+import {auth0} from '@/lib/auth0';import {redirect} from 'next/navigation';import {Shell} from '@/components/shell';export default async function AppLayout({children}:{children:React.ReactNode}){const s=await auth0.getSession();if(!s?.user)redirect('/auth/login?returnTo=/dashboard');return <Shell user={s.user}>{children}</Shell>}

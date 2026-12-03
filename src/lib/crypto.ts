@@ -1,0 +1,3 @@
+import {createCipheriv,createDecipheriv,randomBytes} from 'node:crypto'; import {env} from './env'; const key=Buffer.from(env.APP_ENCRYPTION_KEY,'hex');
+export function encrypt(v:string){const iv=randomBytes(12);const c=createCipheriv('aes-256-gcm',key,iv);const d=Buffer.concat([c.update(v,'utf8'),c.final()]);return [iv.toString('base64'),c.getAuthTag().toString('base64'),d.toString('base64')].join('.');}
+export function decrypt(v:string){const [iv,tag,data]=v.split('.');if(!iv||!tag||!data)throw new Error('Invalid encrypted secret');const d=createDecipheriv('aes-256-gcm',key,Buffer.from(iv,'base64'));d.setAuthTag(Buffer.from(tag,'base64'));return Buffer.concat([d.update(Buffer.from(data,'base64')),d.final()]).toString('utf8');}
