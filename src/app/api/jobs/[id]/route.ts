@@ -91,7 +91,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         data: { status: status === 'SUCCEEDED' ? 'ACTIVE' : 'FAILED' },
       });
     }
-    return NextResponse.json({ job: { ...updated, pipeline: { id: job.pipeline.id, name: job.pipeline.name } }, metrics: { bytesSynced: persistedBytes == null ? null : Number(persistedBytes), rowsSynced: persistedRows == null ? null : Number(persistedRows), durationSeconds: duration, startedAt: start?.toISOString() ?? null }, origin: 'live', samples, sampledAt: now.toISOString() }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
+    return NextResponse.json({ job: { ...updated, bytesSynced: updated.bytesSynced?.toString() ?? null, rowsSynced: updated.rowsSynced?.toString() ?? null, pipeline: { id: job.pipeline.id, name: job.pipeline.name } }, metrics: { bytesSynced: persistedBytes == null ? null : Number(persistedBytes), rowsSynced: persistedRows == null ? null : Number(persistedRows), durationSeconds: duration, startedAt: start?.toISOString() ?? null }, origin: 'live', samples, sampledAt: now.toISOString() }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
   } catch (error) {
     // A polling failure must not overwrite the last known job status.
     const sampleRows = await db.jobMetricSample.findMany({ where: { jobId: job.id }, orderBy: { sampledAt: 'desc' }, take: 60 });
