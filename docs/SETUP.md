@@ -25,7 +25,7 @@ Set DATABASE_URL, APP_BASE_URL, AUTH0_DOMAIN, AUTH0_CLIENT_ID, AUTH0_CLIENT_SECR
 docker compose up -d db
 npm install
 npx prisma generate
-npx prisma migrate dev --name init
+npm run db:deploy
 npm run dev
 ```
 
