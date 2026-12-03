@@ -32,7 +32,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     return NextResponse.json({ success: true });
   } catch (error) {
     return NextResponse.json({
-      error: { code: 'AIRBYTE_RESOURCE_DELETE_FAILED', message: error instanceof Error ? error.message : 'Could not delete the the connected service connector.' },
+      error: { code: 'DATA_RESOURCE_DELETE_FAILED', message: error instanceof Error ? error.message : 'Could not delete the data connector.' },
     }, { status: 502 });
   }
 }
