@@ -42,3 +42,15 @@ th, td { padding: 13px 16px; border-bottom: 1px solid var(--line); white-space: 
 .sidebar-link { display: flex; gap: 11px; align-items: center; padding: 11px; border-radius: 3px; color: var(--muted); font-size: 13px; font-weight: 600; transition: background .15s, color .15s; }
 .sidebar-link.active, .sidebar-link:hover { background: #2563eb15; color: var(--blue); }
 .metric { font-size: 27px; font-weight: 700; letter-spacing: -1px; }
+
+html, body { max-width: 100%; overflow-x: hidden; }
+main, section, article, header, aside { min-width: 0; }
+.table-wrap { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+@media (max-width: 767px) {
+  .desktop-required { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 1.25rem; background: rgba(15, 23, 42, .78); backdrop-filter: blur(8px); }
+  .desktop-required > div { max-width: 26rem; color: #17243a; }
+}
+@media (min-width: 768px) { .desktop-required { display: none; } }
+@media (max-width: 1023px) {
+  th, td { padding: 10px 12px; }
+}
