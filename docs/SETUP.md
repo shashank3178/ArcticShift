@@ -18,13 +18,13 @@ CREATE DATABASE arcticshift OWNER arcticshift;
 
 If the role or database already exists, do not run the corresponding CREATE statement again. Ensure the application role owns the database or has the required schema privileges.
 
-Copy `.env.example` to `.env.local`. Set `DATABASE_URL` to the credentials and port configured by your PostgreSQL installation. For the example role above and the default PostgreSQL port:
+Copy `.env.example` to `.env`. Set `DATABASE_URL` to the credentials and port configured by your PostgreSQL installation. For the example role above and the default PostgreSQL port:
 
 ```env
 DATABASE_URL="postgresql://arcticshift:replace-with-a-strong-password@localhost:5432/arcticshift?schema=public"
 ```
 
-If the password contains URL-reserved characters (such as `@`, `:`, `/`, `#`, or `%`), percent-encode those characters in the connection URL. Keep `.env.local` private and never commit it.
+If the password contains URL-reserved characters (such as `@`, `:`, `/`, `#`, or `%`), percent-encode those characters in the connection URL. Keep `.env` private and never commit it.
 
 ## Auth0
 
@@ -33,7 +33,7 @@ Create a Regular Web Application in Auth0. Set Allowed Callback URLs to `http://
 ## Application environment
 
 ```powershell
-Copy-Item .env.example .env.local
+Copy-Item .env.example .env
 # Generate values for AUTH0_SECRET and APP_ENCRYPTION_KEY:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
