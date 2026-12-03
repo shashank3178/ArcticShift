@@ -1,23 +1,70 @@
-import {requireOrg} from '@/lib/auth';
-import {db} from '@/lib/db';
-import {engineFor} from '@/lib/airbyte/client';
-import {NextResponse} from 'next/server';
+import { requireOrg } from '@/lib/auth';
+import { db } from '@/lib/db';
+import { engineFor } from '@/lib/airbyte/client';
+import { AirbyteApiError } from '@/lib/airbyte/client';
+import { NextResponse } from 'next/server';
 
-export async function GET(req:Request){
-  const a=await requireOrg(); if(a.error)return a.error;
-  const u=new URL(req.url);
-  const sourceId=u.searchParams.get('sourceIntegrationId');
-  const destinationId=u.searchParams.get('destinationIntegrationId');
-  if(!sourceId||!destinationId)return NextResponse.json({error:{message:'Source and destination are required'}},{status:400});
-  const [source,destination]=await Promise.all([
-    db.integration.findFirst({where:{id:sourceId,organizationId:a.org.id,direction:'SOURCE'},include:{installation:true}}),
-    db.integration.findFirst({where:{id:destinationId,organizationId:a.org.id,direction:'DESTINATION'}})
+export const maxDuration = 150;
+
+export async function GET(req: Request) {
+  const auth = await requireOrg();
+  if (auth.error) return auth.error;
+
+  const url = new URL(req.url);
+  const sourceId = url.searchParams.get('sourceIntegrationId');
+  const destinationId = url.searchParams.get('destinationIntegrationId');
+  const forceRefresh = url.searchParams.get('refresh') === 'true';
+
+  if (!sourceId || !destinationId) {
+    return NextResponse.json({ error: { message: 'Source and destination are required.' } }, { status: 400 });
+  }
+
+  const [source, destination] = await Promise.all([
+    db.integration.findFirst({
+      where: { id: sourceId, organizationId: auth.org.id, direction: 'SOURCE' },
+      include: { installation: true },
+    }),
+    db.integration.findFirst({
+      where: { id: destinationId, organizationId: auth.org.id, direction: 'DESTINATION' },
+    }),
   ]);
-  if(!source||!destination||source.installationId!==destination.installationId)return NextResponse.json({error:{message:'Choose source and destination resources from the same installation'}},{status:400});
-  if(!source.installation.workspaceId)return NextResponse.json({error:{message:'The installation needs a workspace ID'}},{status:400});
-  try{
-    const c=await engineFor(a.org.id,source.installationId);
-    const result=await c.request<Record<string,unknown>>('streams?sourceId='+encodeURIComponent(source.externalResourceId)+'&destinationId='+encodeURIComponent(destination.externalResourceId)+(u.searchParams.get('refresh')==='true'?'&ignoreCache=true':''));
-    return NextResponse.json({streams:result,origin:'live'});
-  }catch(e){return NextResponse.json({error:{message:e instanceof Error?e.message:'Stream discovery failed'}},{status:502});}
+
+  if (!source || !destination || source.installationId !== destination.installationId) {
+    return NextResponse.json({ error: { message: 'Choose source and destination resources from the same installation.' } }, { status: 400 });
+  }
+  if (source.projectId !== destination.projectId) {
+    return NextResponse.json({ error: { message: 'Source and destination must belong to the same project.' } }, { status: 400 });
+  }
+  if (!source.installation.workspaceId) {
+    return NextResponse.json({ error: { message: 'The Airbyte installation needs a workspace ID.' } }, { status: 400 });
+  }
+
+  try {
+    const client = await engineFor(auth.org.id, source.installationId);
+    const query = new URLSearchParams({
+      sourceId: source.externalResourceId,
+      destinationId: destination.externalResourceId,
+    });
+    // Airbyte caches stream properties by default. Only bypass that cache when
+    // the user explicitly asks to refresh the schema.
+    if (forceRefresh) query.set('ignoreCache', 'true');
+
+    const streams = await client.request<Record<string, unknown>>(
+      `streams?${query.toString()}`,
+      { signal: AbortSignal.timeout(120_000) },
+    );
+    return NextResponse.json({ streams, origin: forceRefresh ? 'live-refresh' : 'airbyte-cache' });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Stream discovery failed.';
+    const status = error instanceof AirbyteApiError ? error.status : 504;
+    const timedOut = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
+    return NextResponse.json({
+      error: {
+        code: timedOut ? 'AIRBYTE_DISCOVERY_TIMEOUT' : 'AIRBYTE_DISCOVERY_FAILED',
+        message: timedOut
+          ? 'Airbyte is still discovering the source schema. Retry in a moment; the request was allowed up to 120 seconds.'
+          : message,
+      },
+    }, { status: timedOut ? 504 : 502 });
+  }
 }
