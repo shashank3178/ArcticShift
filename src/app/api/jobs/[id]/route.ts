@@ -17,7 +17,7 @@ function statusOf(value: string) {
 function durationSeconds(value: unknown): number | null {
   if (typeof value === 'number' && Number.isFinite(value)) return Math.max(0, Math.round(value));
   if (typeof value !== 'string') return null;
-  const iso = value.match(/^PT(?:(\\d+(?:\\.\\d+)?)H)?(?:(\\d+(?:\\.\\d+)?)M)?(?:(\\d+(?:\\.\\d+)?)S)?$/i);
+  const iso = value.match(/^PT(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?$/i);
   if (!iso) return null;
   return Math.round(Number(iso[1] ?? 0) * 3600 + Number(iso[2] ?? 0) * 60 + Number(iso[3] ?? 0));
 }
