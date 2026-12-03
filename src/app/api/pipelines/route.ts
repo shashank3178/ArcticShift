@@ -72,6 +72,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: { code: 'CONNECTOR_UNAVAILABLE', message: 'A connector is marked failed. Review it in Integrations before creating a pipeline.' } }, { status: 409 });
   }
 
+  try {
   const configuredStreams = values.configurations.streams.map((entry, index) => {
     const name = String(entry.name ?? '').trim();
     const namespace = entry.namespace == null ? undefined : String(entry.namespace);
@@ -98,7 +99,6 @@ export async function POST(request: Request) {
     };
   });
 
-  try {
     const client = await engineFor(auth.org.id, source.installationId);
     const body = {
       name: values.name,
