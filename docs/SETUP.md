@@ -3,31 +3,53 @@
 ## Requirements
 
 - Node.js 20.9+ and npm
-- Docker Engine / Docker Desktop
+- PostgreSQL 18 (local Windows installation or another PostgreSQL 18 server)
 - Auth0 tenant and Regular Web Application
 - External migration service account/application with API permissions
+
+## PostgreSQL
+
+Install PostgreSQL 18 and make sure its Windows service is running. Open SQL Shell (psql) or pgAdmin and create a dedicated application role and database. For example, run the following SQL as a PostgreSQL administrator (change the password to a strong local secret):
+
+```sql
+CREATE ROLE arcticshift LOGIN PASSWORD 'replace-with-a-strong-password';
+CREATE DATABASE arcticshift OWNER arcticshift;
+```
+
+If the role or database already exists, do not run the corresponding CREATE statement again. Ensure the application role owns the database or has the required schema privileges.
+
+Copy `.env.example` to `.env.local`. Set `DATABASE_URL` to the credentials and port configured by your PostgreSQL installation. For the example role above and the default PostgreSQL port:
+
+```env
+DATABASE_URL="postgresql://arcticshift:replace-with-a-strong-password@localhost:5432/arcticshift?schema=public"
+```
+
+If the password contains URL-reserved characters (such as `@`, `:`, `/`, `#`, or `%`), percent-encode those characters in the connection URL. Keep `.env.local` private and never commit it.
 
 ## Auth0
 
 Create a Regular Web Application in Auth0. Set Allowed Callback URLs to `http://localhost:3000/auth/callback`, Allowed Logout URLs and Allowed Web Origins to `http://localhost:3000`. Use Authorization Code Flow with PKCE and OIDC. Copy the tenant domain, client ID, and client secret. The official `@auth0/nextjs-auth0` v4 server SDK handles sign-in, callback, session cookies, and logout at `/auth/*`.
 
-## Database and environment
+## Application environment
 
-```bash
-cp .env.example .env.local
-openssl rand -hex 32 # AUTH0_SECRET
-openssl rand -hex 32 # APP_ENCRYPTION_KEY
+```powershell
+Copy-Item .env.example .env.local
+# Generate values for AUTH0_SECRET and APP_ENCRYPTION_KEY:
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Set DATABASE_URL, APP_BASE_URL, AUTH0_DOMAIN, AUTH0_CLIENT_ID, AUTH0_CLIENT_SECRET, AUTH0_SECRET, and a 64-hex-character APP_ENCRYPTION_KEY. Never commit secrets.
+Set `DATABASE_URL`, `APP_BASE_URL`, `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET`, and a 64-hex-character `APP_ENCRYPTION_KEY`. Generate separate random values for the two secrets. Never commit secrets.
 
-```bash
-docker compose up -d db
+## Install, migrate, and run
+
+```powershell
 npm install
 npx prisma generate
 npm run db:deploy
 npm run dev
 ```
+
+For future schema changes during development, use `npm run db:migrate` to create and apply a migration. Use `npm run db:deploy` to apply checked-in migrations to an existing database.
 
 ## Connect an installation
 
