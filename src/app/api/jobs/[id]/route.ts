@@ -58,6 +58,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       ?? (terminal && start ? Math.max(0, Math.round((now.getTime() - start.getTime()) / 1000)) : job.duration);
     const bytesSynced = metricOf(remote.bytesSynced);
     const rowsSynced = metricOf(remote.rowsSynced);
+    const persistedBytes = bytesSynced == null ? job.bytesSynced : BigInt(Math.floor(bytesSynced));
+    const persistedRows = rowsSynced == null ? job.rowsSynced : BigInt(Math.floor(rowsSynced));
     const updated = await db.jobRun.update({
       where: { id: job.id },
       data: {
@@ -65,6 +67,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         startedAt: start,
         finishedAt: terminal ? finishedAt ?? now : null,
         duration,
+        bytesSynced: persistedBytes,
+        rowsSynced: persistedRows,
         errorSummary: status === 'FAILED' || status === 'INCOMPLETE'
           ? String(remote.failureReason ?? remote.message ?? 'Airbyte reported an unsuccessful sync.').slice(0, 1000)
           : null,
@@ -77,12 +81,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         data: { status: status === 'SUCCEEDED' ? 'ACTIVE' : 'FAILED' },
       });
     }
-    return NextResponse.json({ job: { ...updated, pipeline: { id: job.pipeline.id, name: job.pipeline.name } }, metrics: { bytesSynced, rowsSynced, durationSeconds: duration, startedAt: start?.toISOString() ?? null }, origin: 'live', sampledAt: now.toISOString() }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
+    return NextResponse.json({ job: { ...updated, pipeline: { id: job.pipeline.id, name: job.pipeline.name } }, metrics: { bytesSynced: persistedBytes == null ? null : Number(persistedBytes), rowsSynced: persistedRows == null ? null : Number(persistedRows), durationSeconds: duration, startedAt: start?.toISOString() ?? null }, origin: 'live', sampledAt: now.toISOString() }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
   } catch (error) {
     // A polling failure must not overwrite the last known job status.
     return NextResponse.json({
-      job: { id: job.id, status: job.status, startedAt: job.startedAt, finishedAt: job.finishedAt, duration: job.duration, errorSummary: job.errorSummary },
-      metrics: { bytesSynced: null, rowsSynced: null, durationSeconds: job.duration, startedAt: job.startedAt?.toISOString() ?? null },
+      job: { id: job.id, status: job.status, externalJobId: job.externalJobId, startedAt: job.startedAt, finishedAt: job.finishedAt, duration: job.duration, errorSummary: job.errorSummary, pipeline: { id: job.pipeline.id, name: job.pipeline.name } },
+      metrics: { bytesSynced: job.bytesSynced == null ? null : Number(job.bytesSynced), rowsSynced: job.rowsSynced == null ? null : Number(job.rowsSynced), durationSeconds: job.duration, startedAt: job.startedAt?.toISOString() ?? null },
       origin: 'local_snapshot',
       warning: error instanceof Error ? error.message : 'Live job status unavailable.',
     });
