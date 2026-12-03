@@ -53,22 +53,22 @@ export default function Home() {
             <div className="relative border border-slate-800 bg-[#101b2c] p-5 text-white shadow-2xl sm:p-7">
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
                 <div><div className="text-[10px] font-bold uppercase tracking-[.2em] text-blue-300">ArcticShift / Overview</div><div className="mt-1 text-sm font-semibold">Pipeline operations</div></div>
-                <div className="border border-emerald-400/30 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300">Live control</div>
+                <div className="border border-emerald-400/30 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300">Product preview</div>
               </div>
               <div className="mt-6 grid grid-cols-3 gap-2">
-                {[['04','Pipelines'],['12','Connectors'],['98.4%','Success rate']].map(([value,label]) => <div key={label} className="border border-white/10 bg-white/[.04] p-3"><div className="text-2xl font-semibold tracking-tight">{value}</div><div className="mt-1 text-[10px] text-slate-400">{label}</div></div>)}
+                {[['—','Pipelines'],['—','Connectors'],['—','Success rate']].map(([value,label]) => <div key={label} className="border border-white/10 bg-white/[.04] p-3"><div className="text-2xl font-semibold tracking-tight">{value}</div><div className="mt-1 text-[10px] text-slate-400">{label}</div></div>)}
               </div>
               <div className="mt-6 border border-white/10 p-4">
-                <div className="mb-4 flex items-center justify-between"><span className="text-xs font-semibold">Production migration</span><span className="text-[10px] text-emerald-300">● SYNC SUCCEEDED</span></div>
+                <div className="mb-4 flex items-center justify-between"><span className="text-xs font-semibold">Production migration</span><span className="text-[10px] text-emerald-300">● EXAMPLE SYNC</span></div>
                 <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
                   <div className="border border-blue-300/30 bg-blue-400/10 p-3"><Database size={19} className="text-blue-300"/><div className="mt-3 text-xs font-semibold">PostgreSQL</div><div className="mt-1 text-[10px] text-slate-400">Source</div></div>
                   <ArrowRight size={18} className="text-blue-300"/>
                   <div className="border border-cyan-300/30 bg-cyan-400/10 p-3"><Database size={19} className="text-cyan-300"/><div className="mt-3 text-xs font-semibold">Warehouse</div><div className="mt-1 text-[10px] text-slate-400">Destination</div></div>
                 </div>
-                <div className="mt-5 flex items-center justify-between text-[10px] text-slate-400"><span>Last run · 2 minutes ago</span><span>24 streams · 18.2k records</span></div>
+                <div className="mt-5 flex items-center justify-between text-[10px] text-slate-400"><span>Illustrative pipeline status</span><span>Stream and record metrics</span></div>
                 <div className="mt-2 h-1 bg-white/10"><div className="h-1 w-full bg-emerald-400"/></div>
               </div>
-              <div className="mt-4 flex items-center justify-between text-[10px] text-slate-500"><span>WORKSPACE STATUS</span><span className="text-emerald-300">All systems operational</span></div>
+              <div className="mt-4 flex items-center justify-between text-[10px] text-slate-500"><span>WORKSPACE STATUS</span><span className="text-emerald-300">Illustrative status only</span></div>
             </div>
           </div>
         </div>
