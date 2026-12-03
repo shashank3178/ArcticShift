@@ -23,6 +23,7 @@ function durationSeconds(value: unknown): number | null {
 }
 
 function metricOf(value: unknown): number | null {
+  if (value == null || value === '') return null;
   const parsed = typeof value === 'number' ? value : Number(value);
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
@@ -76,7 +77,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         data: { status: status === 'SUCCEEDED' ? 'ACTIVE' : 'FAILED' },
       });
     }
-    return NextResponse.json({ job: updated, metrics: { bytesSynced, rowsSynced, durationSeconds: duration, startedAt: start?.toISOString() ?? null }, origin: 'live', sampledAt: now.toISOString() }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
+    return NextResponse.json({ job: { ...updated, pipeline: { id: job.pipeline.id, name: job.pipeline.name } }, metrics: { bytesSynced, rowsSynced, durationSeconds: duration, startedAt: start?.toISOString() ?? null }, origin: 'live', sampledAt: now.toISOString() }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
   } catch (error) {
     // A polling failure must not overwrite the last known job status.
     return NextResponse.json({
