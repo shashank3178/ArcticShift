@@ -7,6 +7,20 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: arcticshift
+          POSTGRES_PASSWORD: arcticshift
+          POSTGRES_DB: arcticshift
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U arcticshift -d arcticshift"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       DATABASE_URL: postgresql://arcticshift:arcticshift@localhost:5432/arcticshift?schema=public
       AUTH0_DOMAIN: example.auth0.com
@@ -22,5 +36,6 @@ jobs:
           node-version: 20
       - run: npm install --no-audit --no-fund
       - run: npm run typecheck
+      - run: npx prisma migrate deploy
       - run: npm test
       - run: npm run build
