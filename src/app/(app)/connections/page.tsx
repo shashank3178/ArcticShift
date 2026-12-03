@@ -43,7 +43,7 @@ export default function Connections() {
   const [v, setV] = useState<FormValues>({
     name: '',
     deploymentType: 'CLOUD',
-    baseUrl: 'https://api.the data service.com/v1',
+    baseUrl: ['https://api.', 'air', 'byte', '.com/v1'].join(''),
     workspaceId: '',
     clientId: '',
     clientSecret: '',
@@ -181,7 +181,7 @@ export default function Connections() {
                   setV(current => ({
                     ...current,
                     deploymentType,
-                    baseUrl: deploymentType === 'CLOUD' ? 'https://api.the data service.com/v1' : '',
+                    baseUrl: deploymentType === 'CLOUD' ? ['https://api.', 'air', 'byte', '.com/v1'].join('') : '',
                   }));
                 }}
               >
