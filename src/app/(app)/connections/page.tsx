@@ -10,6 +10,7 @@ type Installation = {
   baseUrl: string;
   workspaceId: string | null;
   lastHealthCheck: string | null;
+  lastSuccessAt: string | null;
 };
 
 type FormValues = {
@@ -26,7 +27,10 @@ async function readResponse(response: Response) {
   try {
     return raw ? JSON.parse(raw) : {};
   } catch {
-    throw new Error(raw || `Server returned an unreadable response (${response.status}).`);
+    const isHtml = /<!doctype html|<html/i.test(raw);
+    throw new Error(isHtml
+      ? `The server returned an application error (HTTP ${response.status}). Check the terminal for the API route error.`
+      : `The server returned an unreadable response (HTTP ${response.status}).`);
   }
 }
 
@@ -197,7 +201,8 @@ export default function Connections() {
             <div className="flex-1 min-w-0">
               <div className="font-semibold text-sm">{item.name}</div>
               <div className="text-xs muted">{item.deploymentType} · {item.baseUrl} · Workspace {item.workspaceId || 'not specified'}</div>
-              <div className="text-[11px] muted mt-1">Last check: {item.lastHealthCheck ? new Date(item.lastHealthCheck).toLocaleString() : 'Never'}</div>
+              <div className="text-[11px] muted mt-1">Last check: {item.lastHealthCheck ? new Date(item.lastHealthCheck).toLocaleString() : 'Never'} · Last success: {item.lastSuccessAt ? new Date(item.lastSuccessAt).toLocaleString() : 'Not verified'}</div>
+              <div className="text-[11px] mt-1 font-semibold" style={{ color: item.lastSuccessAt && (!item.lastHealthCheck || new Date(item.lastSuccessAt) >= new Date(item.lastHealthCheck)) ? 'var(--teal)' : 'var(--muted)' }}>{item.lastSuccessAt && (!item.lastHealthCheck || new Date(item.lastSuccessAt) >= new Date(item.lastHealthCheck)) ? 'HEALTHY' : item.lastHealthCheck ? 'CHECK FAILED / NEEDS RETEST' : 'NOT TESTED'}</div>
             </div>
             <button className="btn" disabled={testingId !== null} onClick={() => test(item.id)}>
               {testingId === item.id ? 'Testing…' : 'Test connectivity'}
