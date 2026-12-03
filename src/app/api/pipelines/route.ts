@@ -1,4 +1,5 @@
 import { requireOrg, writers } from '@/lib/auth';
+import { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
 import { DataServiceApiError, engineFor } from '@/lib/data-service/client';
 import { buildConfiguredStreams } from '@/lib/data-service/connection-config';
@@ -102,7 +103,7 @@ export async function POST(request: Request) {
         sourceIntegrationId: source.id,
         destinationIntegrationId: destination.id,
         externalConnectionId: external.connectionId,
-        configuration: values.configurations,
+        configuration: values.configurations as Prisma.InputJsonValue,
         schedule: values.schedule,
       },
     });
