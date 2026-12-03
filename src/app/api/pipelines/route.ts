@@ -22,7 +22,7 @@ const schema = z.object({
   nonBreakingSchemaUpdatesBehavior: z.enum(['ignore', 'disable_connection', 'propagate_columns', 'propagate_fully']).default('ignore'),
   dataResidency: z.enum(['auto', 'us', 'eu']).default('auto'),
   configurations: z.object({ streams: z.array(z.record(z.string(), z.unknown())).min(1) }),
-});
+}).refine(value => value.namespaceDefinition !== 'custom_format' || Boolean(value.namespaceFormat?.trim()), { message: 'Enter a custom namespace format when using a custom namespace.', path: ['namespaceFormat'] });
 
 
 export async function GET() {
