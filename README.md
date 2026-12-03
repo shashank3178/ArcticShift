@@ -16,7 +16,7 @@ A multi-tenant data migration control plane built with Next.js, TypeScript, Post
 
 ## Quick start
 
-See [docs/SETUP.md](docs/SETUP.md). Copy `.env.example` to `.env.local`, set Auth0 and encryption secrets, start PostgreSQL with `docker compose up -d db`, run `npm install`, `npx prisma migrate dev --name init`, then `npm run dev`.
+See [docs/SETUP.md](docs/SETUP.md). Copy `.env.example` to `.env.local`, set Auth0 and encryption secrets, start PostgreSQL with `docker compose up -d db`, run `npm install`, `npm run db:deploy`, then `npm run dev`.
 
 ## Live service requirements and known limitations
 
