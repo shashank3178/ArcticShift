@@ -1,6 +1,6 @@
 import { requireOrg, writers } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { engineFor } from '@/lib/the data service/client';
+import { engineFor } from '@/lib/data-service/client';
 import { NextResponse } from 'next/server';
 
 export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
