@@ -54,6 +54,7 @@ export async function PATCH(request: Request, { params }: Context) {
       data: {
         ...(parsed.data.name ? { name: parsed.data.name } : {}),
         ...(parsed.data.schedule ? { schedule: parsed.data.schedule } : {}),
+        ...(parsed.data.configurations ? { configuration: parsed.data.configurations } : {}),
       },
     });
     await db.auditEvent.create({ data: { organizationId: auth.org.id, userId: auth.user.id, action: streams ? 'pipeline.configuration.updated' : 'pipeline.updated', resourceType: 'Pipeline', resourceId: id } });
