@@ -1,1 +1,215 @@
-'use client';import {useEffect,useState} from 'react';import {Activity,ExternalLink,Plus,ShieldCheck} from 'lucide-react';export default function Connections(){const [items,setItems]=useState<any[]>([]),[form,setForm]=useState(false),[busy,setBusy]=useState(false),[msg,setMsg]=useState(''),[v,setV]=useState({name:'',deploymentType:'CLOUD',baseUrl:'https://api.airbyte.com/v1',workspaceId:'',clientId:'',clientSecret:''});async function load(){const r=await fetch('/api/engine-installations');const j=await r.json();setItems(j.installations??[]);}useEffect(()=>{load()},[]);async function save(){setBusy(true);setMsg('');const r=await fetch('/api/engine-installations',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(v)});const j=await r.json();setBusy(false);if(!r.ok){setMsg(j.error?.message??'Save failed');return;}setForm(false);setV({...v,name:'',clientId:'',clientSecret:''});load();setMsg('Installation saved. Test connectivity before use.');}async function test(id:string){setMsg('Testing connectivity…');const r=await fetch('/api/engine-installations/'+id+'/test',{method:'POST'});const j=await r.json();setMsg(r.ok&&j.ok?'Connected successfully · '+j.workspaceCount+' accessible workspace(s)':j.error??'Connection test failed');load();}return <div className='space-y-6'><div className='flex justify-between items-end gap-3'><div><div className='text-xs muted font-semibold'>WORKSPACE / CONNECTIONS</div><h1 className='text-2xl font-bold mt-1'>Engine installations</h1><p className='text-sm muted mt-1'>Manage secure connections to Airbyte Cloud or a self-managed Airbyte API.</p></div><button className='btn btn-primary' onClick={()=>setForm(!form)}><Plus size={15}/> Add installation</button></div><div className='surface p-4 flex gap-3 text-sm'><ShieldCheck size={18} style={{color:'var(--teal)'}}/><div><b>Independent authentication</b><p className='muted text-xs mt-1'>ArcticShift sign-in and API credentials are separate. Client secrets are encrypted at rest and never returned to the browser.</p></div></div>{msg&&<div className='surface p-3 text-sm'>{msg}</div>}{form&&<section className='surface p-5'><h2 className='font-semibold mb-4'>Configure installation</h2><div className='grid gap-3 md:grid-cols-2'>{([['name','Display name'],['baseUrl','API base URL'],['workspaceId','Workspace ID'],['clientId','Application client ID'],['clientSecret','Application client secret']] as const).map(([k,l])=><label key={k} className='text-xs font-semibold'>{l}<input className='field mt-1' type={k==='clientSecret'?'password':'text'} value={(v as any)[k]} onChange={e=>setV({...v,[k]:e.target.value})}/></label>)}<label className='text-xs font-semibold'>Deployment type<select className='field mt-1' value={v.deploymentType} onChange={e=>setV({...v,deploymentType:e.target.value,baseUrl:e.target.value==='CLOUD'?'https://api.airbyte.com/v1':''})}><option value='CLOUD'>Cloud</option><option value='SELF_MANAGED'>Self-managed</option></select></label></div><div className='flex justify-end gap-2 mt-4'><button className='btn' onClick={()=>setForm(false)}>Cancel</button><button className='btn btn-primary' disabled={busy||!v.name||!v.clientId||!v.clientSecret||!v.baseUrl||!v.workspaceId} onClick={save}>{busy?'Saving…':'Save installation'}</button></div></section>}<section className='surface'><div className='p-4 font-semibold'>Configured installations</div>{items.length?items.map(i=><div key={i.id} className='border-t p-4 flex flex-wrap items-center gap-3' style={{borderColor:'var(--line)'}}><div className='h-10 w-10 rounded-lg flex items-center justify-center' style={{background:'var(--frost)',color:'var(--navy)'}}><Activity size={20}/></div><div className='flex-1 min-w-0'><div className='font-semibold text-sm'>{i.name}</div><div className='text-xs muted'>{i.deploymentType} · {i.baseUrl} · Workspace {i.workspaceId||'not specified'}</div><div className='text-[11px] muted mt-1'>Last check: {i.lastHealthCheck?new Date(i.lastHealthCheck).toLocaleString():'Never'}</div></div><button className='btn' onClick={()=>test(i.id)}>Test connectivity</button><a className='btn' href={i.baseUrl.replace('/api/public/v1','').replace('/v1','')} target='_blank' rel='noreferrer'>Open console <ExternalLink size={13}/></a></div>):<div className='p-12 text-center muted text-sm'>No installations configured. Add one to discover connector definitions.</div>}</section></div>}
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { Activity, ExternalLink, Plus, ShieldCheck } from 'lucide-react';
+
+type Installation = {
+  id: string;
+  name: string;
+  deploymentType: 'CLOUD' | 'SELF_MANAGED';
+  baseUrl: string;
+  workspaceId: string | null;
+  lastHealthCheck: string | null;
+};
+
+type FormValues = {
+  name: string;
+  deploymentType: 'CLOUD' | 'SELF_MANAGED';
+  baseUrl: string;
+  workspaceId: string;
+  clientId: string;
+  clientSecret: string;
+};
+
+async function readResponse(response: Response) {
+  const raw = await response.text();
+  try {
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    throw new Error(raw || `Server returned an unreadable response (${response.status}).`);
+  }
+}
+
+export default function Connections() {
+  const [items, setItems] = useState<Installation[]>([]);
+  const [form, setForm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [testingId, setTestingId] = useState<string | null>(null);
+  const [msg, setMsg] = useState('');
+  const [v, setV] = useState<FormValues>({
+    name: '',
+    deploymentType: 'CLOUD',
+    baseUrl: 'https://api.airbyte.com/v1',
+    workspaceId: '',
+    clientId: '',
+    clientSecret: '',
+  });
+
+  const load = useCallback(async () => {
+    try {
+      const response = await fetch('/api/engine-installations', {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(15000),
+      });
+      const data = await readResponse(response);
+      if (!response.ok) throw new Error(data.error?.message || 'Could not load installations.');
+      setItems(data.installations ?? []);
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : 'Could not load installations.');
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function save() {
+    if (busy) return;
+    setBusy(true);
+    setMsg('');
+    try {
+      const response = await fetch('/api/engine-installations', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(v),
+        signal: AbortSignal.timeout(30000),
+      });
+      const data = await readResponse(response);
+      if (!response.ok) {
+        const issues = data.error?.issues?.fieldErrors;
+        const detail = issues
+          ? Object.entries(issues).map(([field, messages]) => `${field}: ${(messages as string[]).join(', ')}`).join(' · ')
+          : '';
+        throw new Error(data.error?.message || detail || `Save failed (${response.status}).`);
+      }
+      setForm(false);
+      setV(current => ({ ...current, name: '', workspaceId: '', clientId: '', clientSecret: '' }));
+      setMsg('Installation saved. Test connectivity before using it.');
+      await load();
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : 'Could not save installation.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function test(id: string) {
+    setTestingId(id);
+    setMsg('Testing Airbyte connectivity…');
+    try {
+      const response = await fetch(`/api/engine-installations/${id}/test`, {
+        method: 'POST',
+        signal: AbortSignal.timeout(35000),
+      });
+      const data = await readResponse(response);
+      if (!response.ok || !data.ok) throw new Error(data.error || `Connection test failed (${response.status}).`);
+      setMsg(`Connected successfully · ${data.workspaceCount} accessible workspace(s).`);
+      await load();
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : 'Connection test failed.');
+    } finally {
+      setTestingId(null);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-end gap-3">
+        <div>
+          <div className="text-xs muted font-semibold">WORKSPACE / CONNECTIONS</div>
+          <h1 className="text-2xl font-bold mt-1">Engine installations</h1>
+          <p className="text-sm muted mt-1">Manage secure connections to Airbyte Cloud or a self-managed Airbyte API.</p>
+        </div>
+        <button className="btn btn-primary" onClick={() => setForm(!form)}><Plus size={15} /> Add installation</button>
+      </div>
+
+      <div className="surface p-4 flex gap-3 text-sm">
+        <ShieldCheck size={18} style={{ color: 'var(--teal)' }} />
+        <div>
+          <b>Independent authentication</b>
+          <p className="muted text-xs mt-1">ArcticShift sign-in and API credentials are separate. Client secrets are encrypted at rest and never returned to the browser.</p>
+        </div>
+      </div>
+
+      {msg && <div role="status" className="surface p-3 text-sm">{msg}</div>}
+
+      {form && (
+        <section className="surface p-5">
+          <h2 className="font-semibold mb-4">Configure installation</h2>
+          <div className="grid gap-3 md:grid-cols-2">
+            {([
+              ['name', 'Display name'],
+              ['baseUrl', 'API base URL'],
+              ['workspaceId', 'Workspace ID'],
+              ['clientId', 'Application client ID'],
+              ['clientSecret', 'Application client secret'],
+            ] as const).map(([key, label]) => (
+              <label key={key} className="text-xs font-semibold">
+                {label}
+                <input
+                  className="field mt-1"
+                  type={key === 'clientSecret' ? 'password' : 'text'}
+                  value={v[key]}
+                  autoComplete="off"
+                  onChange={event => setV(current => ({ ...current, [key]: event.target.value }))}
+                />
+              </label>
+            ))}
+            <label className="text-xs font-semibold">
+              Deployment type
+              <select
+                className="field mt-1"
+                value={v.deploymentType}
+                onChange={event => {
+                  const deploymentType = event.target.value as FormValues['deploymentType'];
+                  setV(current => ({
+                    ...current,
+                    deploymentType,
+                    baseUrl: deploymentType === 'CLOUD' ? 'https://api.airbyte.com/v1' : '',
+                  }));
+                }}
+              >
+                <option value="CLOUD">Cloud</option>
+                <option value="SELF_MANAGED">Self-managed</option>
+              </select>
+            </label>
+          </div>
+          <div className="flex justify-end gap-2 mt-4">
+            <button className="btn" disabled={busy} onClick={() => setForm(false)}>Cancel</button>
+            <button
+              className="btn btn-primary"
+              disabled={busy || !v.name.trim() || !v.clientId.trim() || !v.clientSecret.trim() || !v.baseUrl.trim() || !v.workspaceId.trim()}
+              onClick={save}
+            >
+              {busy ? 'Saving…' : 'Save installation'}
+            </button>
+          </div>
+        </section>
+      )}
+
+      <section className="surface">
+        <div className="p-4 font-semibold">Configured installations</div>
+        {items.length ? items.map(item => (
+          <div key={item.id} className="border-t p-4 flex flex-wrap items-center gap-3" style={{ borderColor: 'var(--line)' }}>
+            <div className="h-10 w-10 rounded-lg flex items-center justify-center" style={{ background: 'var(--frost)', color: 'var(--navy)' }}>
+              <Activity size={20} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="font-semibold text-sm">{item.name}</div>
+              <div className="text-xs muted">{item.deploymentType} · {item.baseUrl} · Workspace {item.workspaceId || 'not specified'}</div>
+              <div className="text-[11px] muted mt-1">Last check: {item.lastHealthCheck ? new Date(item.lastHealthCheck).toLocaleString() : 'Never'}</div>
+            </div>
+            <button className="btn" disabled={testingId !== null} onClick={() => test(item.id)}>
+              {testingId === item.id ? 'Testing…' : 'Test connectivity'}
+            </button>
+            <a className="btn" href={item.baseUrl.replace('/api/public/v1', '').replace('/v1', '')} target="_blank" rel="noreferrer">
+              Open console <ExternalLink size={13} />
+            </a>
+          </div>
+        )) : (
+          <div className="p-12 text-center muted text-sm">No installations configured. Add one to discover connector definitions.</div>
+        )}
+      </section>
+    </div>
+  );
+}
