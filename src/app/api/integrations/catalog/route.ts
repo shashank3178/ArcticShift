@@ -48,6 +48,6 @@ export async function GET(request: Request) {
     return NextResponse.json({ sources, destinations, sourceDefinitions, destinationDefinitions, workspaceId, origin: 'live' });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'the connected service catalog request failed.';
-    return NextResponse.json({ error: { code: 'AIRBYTE_CATALOG_FAILED', message } }, { status: 502 });
+    return NextResponse.json({ error: { code: 'DATA_CATALOG_FAILED', message } }, { status: 502 });
   }
 }
