@@ -40,6 +40,13 @@ export class MigrationEngineClient {
     this.clientSecret = decrypt(installation.encryptedClientSecret);
   }
 
+  private redact(value: string) {
+    return value
+      .replaceAll(this.clientSecret, '[REDACTED]')
+      .replaceAll(this.clientId, '[REDACTED]')
+      .replace(/(password|client_secret|access_token|api[_-]?key)\\s*[:=]\\s*[\"']?[^,\\s\"']+/gi, '$1=[REDACTED]');
+  }
+
   private async getToken(force = false): Promise<string> {
     const cached = tokenCache.get(this.installation.id);
     if (!force && cached && cached.expiresAt > Date.now() + 30_000) return cached.value;
@@ -65,7 +72,7 @@ export class MigrationEngineClient {
       try { payload = raw ? JSON.parse(raw) : {}; } catch { /* handled below without exposing response body */ }
       if (!response.ok || !payload.access_token) {
         throw new AirbyteApiError(
-          response.ok ? 'Airbyte token endpoint returned no access token.' : errorMessage(payload, `Airbyte authentication failed (${response.status}).`),
+          response.ok ? 'Airbyte token endpoint returned no access token.' : this.redact(errorMessage(payload, `Airbyte authentication failed (${response.status}).`)),
           response.status,
           'applications/token',
         );
@@ -111,7 +118,7 @@ export class MigrationEngineClient {
       let body: unknown = raw;
       try { body = raw ? JSON.parse(raw) : {}; } catch { /* preserve a concise text error */ }
       throw new AirbyteApiError(
-        errorMessage(body, `Airbyte API request failed (${response.status}).`),
+        this.redact(errorMessage(body, `Airbyte API request failed (${response.status}).`)),
         response.status,
         cleanPath,
       );
