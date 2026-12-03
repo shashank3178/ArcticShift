@@ -36,7 +36,7 @@ export async function GET() {
     },
     orderBy: { updatedAt: 'desc' },
   });
-  return NextResponse.json({ pipelines });
+  return NextResponse.json({ pipelines: pipelines.map(p => ({ ...p, jobs: p.jobs.map(j => ({ ...j, bytesSynced: j.bytesSynced?.toString() ?? null, rowsSynced: j.rowsSynced?.toString() ?? null })) })) });
 }
 
 export async function POST(request: Request) {
