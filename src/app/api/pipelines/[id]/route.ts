@@ -1,4 +1,5 @@
 import { requireOrg, writers, admins } from '@/lib/auth';
+import { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
 import { engineFor } from '@/lib/data-service/client';
 import { buildConfiguredStreams } from '@/lib/data-service/connection-config';
@@ -54,7 +55,7 @@ export async function PATCH(request: Request, { params }: Context) {
       data: {
         ...(parsed.data.name ? { name: parsed.data.name } : {}),
         ...(parsed.data.schedule ? { schedule: parsed.data.schedule } : {}),
-        ...(parsed.data.configurations ? { configuration: parsed.data.configurations } : {}),
+        ...(parsed.data.configurations ? { configuration: parsed.data.configurations as Prisma.InputJsonValue } : {}),
       },
     });
     await db.auditEvent.create({ data: { organizationId: auth.org.id, userId: auth.user.id, action: streams ? 'pipeline.configuration.updated' : 'pipeline.updated', resourceType: 'Pipeline', resourceId: id } });
