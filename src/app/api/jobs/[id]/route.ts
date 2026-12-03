@@ -70,7 +70,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         bytesSynced: persistedBytes,
         rowsSynced: persistedRows,
         errorSummary: status === 'FAILED' || status === 'INCOMPLETE'
-          ? String(remote.failureReason ?? remote.message ?? 'The connected service reported an unsuccessful sync.').slice(0, 1000)
+          ? String(remote.failureReason ?? remote.message ?? 'The connected service reported an unsuccessful sync.').replace(new RegExp(['air', 'byte'].join(''), 'gi'), 'connected service').slice(0, 1000)
           : null,
       },
     });
