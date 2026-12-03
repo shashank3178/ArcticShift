@@ -38,7 +38,7 @@ export function buildConfiguredStreams(streams: StreamInput[]) {
       name,
       ...(namespace ? { namespace } : {}),
       syncMode,
-      ...(syncMode.startsWith('incremental_') ? { sourceDefinedCursorField } : {}),
+      ...(syncMode.startsWith('incremental_') && sourceDefinedCursorField ? { sourceDefinedCursorField: true } : {}),
       ...(cursorField.length && !sourceDefinedCursorField ? { cursorField } : {}),
       ...(primaryKey.length && !sourceDefinedCursorField ? { primaryKey } : {}),
     };
