@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Boxes, Copy, Database, RefreshCw, Search, ShieldCheck, Trash2 } from 'lucide-react';
 import { connectorTemplates, getConnectorTemplate, type ConnectorDirection } from '@/lib/connectors/catalog';
 import { InlineError } from '@/components/inline-error';
+import { ErrorExplanation } from '@/components/error-explanation';
 
 type Row = Record<string, any>;
 type Project = { id: string; name: string };
@@ -31,6 +32,8 @@ export default function IntegrationsPage() {
   const [loadError, setLoadError] = useState('');
   const [formError, setFormError] = useState('');
   const [formSuggestion, setFormSuggestion] = useState('');
+  const [formErrorCode, setFormErrorCode] = useState('');
+  const [requestId, setRequestId] = useState('');
   const [notice, setNotice] = useState('');
 
   const available = useMemo(() => connectorTemplates.filter(item => item.directions.includes(direction)), [direction]);
@@ -73,6 +76,8 @@ export default function IntegrationsPage() {
   async function createConnector() {
     setFormError('');
     setFormSuggestion('');
+    setFormErrorCode('');
+    setRequestId('');
     setNotice('');
     if (!installationId) { setFormError('Select a service installation.'); return; }
     if (!projectId) { setFormError('Select a project.'); return; }
@@ -111,6 +116,8 @@ export default function IntegrationsPage() {
       if (!response.ok) {
         setFormError(data.error?.message ?? 'Connector creation failed.');
         setFormSuggestion(data.error?.suggestion ?? 'Check the connector fields and service installation, then try again.');
+        setFormErrorCode(data.error?.code ?? '');
+        setRequestId(data.error?.requestId ?? '');
         return;
       }
       setNotice(direction === 'SOURCE' ? 'Source connector created.' : 'Destination connector created.');
@@ -204,6 +211,7 @@ export default function IntegrationsPage() {
           </div>
           <textarea aria-label="Connector JSON configuration" spellCheck={false} className="field min-h-72 font-mono text-xs leading-5" value={configuration} onChange={event => setConfiguration(event.target.value)} />
           <InlineError message={formError} suggestion={formSuggestion} />
+          <ErrorExplanation code={formErrorCode} requestId={requestId} />
           <p className="text-xs muted">Templates are starter examples. Connector requirements can differ by version; the connected service's published specification is authoritative. Secrets are sent to the server for connector creation and should never be pasted into support messages or screenshots.</p>
         </div>
 
