@@ -43,11 +43,10 @@ export default function Home() {
         <div className="pointer-events-none absolute top-[475px] right-[9%] hidden w-[225px] border border-white/10 bg-[#29292f]/90 p-4 shadow-2xl md:block"><div className="text-[8px] font-bold tracking-[.18em] text-cyan-300/70">SOURCE → DESTINATION</div><div className="mt-4 text-[12px] font-semibold text-white">A connected data stack</div><div className="mt-2 flex items-center gap-2 text-[10px] text-white/55"><Database size={13}/> PostgreSQL <ArrowRight size={12}/> BigQuery</div></div>
         <div className="absolute bottom-10 left-5 hidden -rotate-90 origin-bottom-left text-[8px] font-semibold tracking-[.25em] text-white/30 lg:block">DATA IN MOTION · ARCTICSHIFT</div>
       </div>
-    </section>
-
-    <section aria-label="Supported data platforms" className="overflow-hidden border-b border-[#dedee2] bg-[#ececef] py-5">
-      <div className="mx-auto mb-3 max-w-7xl px-5 text-[9px] font-bold tracking-[.22em] text-[#777780]">CONNECT YOUR STACK</div>
-      <div className="platform-marquee"><div className="platform-track">{[...platforms,...platforms].map((p,i)=><span key={i} className="platform-word">{p}</span>)}</div></div>
+      <div className="absolute bottom-0 inset-x-0 border-t border-white/15 bg-[#101015]/55 py-4 backdrop-blur-sm">
+        <div className="mx-auto mb-2 max-w-7xl px-5 text-[9px] font-bold tracking-[.22em] text-white/55">CONNECT YOUR STACK</div>
+        <div className="platform-marquee"><div className="platform-track">{[...platforms,...platforms].map((p,i)=><span key={i} className="platform-word">{p}</span>)}</div></div>
+      </div>
     </section>
 
     <section aria-label="ArcticShift product demonstration" className="bg-[#f0f0f2] px-5 py-12 lg:py-16">
