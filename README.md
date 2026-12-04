@@ -142,3 +142,14 @@ GitHub Actions runs dependency installation, type checking, Prisma migration val
 - Discovery and sync duration depend on network connectivity, database permissions, data volume and connector behavior.
 - Live metrics are displayed only when the connected service returns them; unavailable fields remain unavailable rather than being estimated.
 - Deleting a pipeline removes its remote connection configuration and local job history, but does not delete data already written to a destination.
+
+
+## University and portfolio deliverables
+
+- [University project report](docs/UNIVERSITY-PROJECT-REPORT.md)
+- [Security threat model](docs/SECURITY-THREAT-MODEL.md)
+- [Verification and test plan](docs/TEST-PLAN.md)
+- [Live demonstration runbook](docs/DEMO-RUNBOOK.md)
+- [Resume and academic summary](docs/RESUME-AND-ACADEMIC-SUMMARY.md)
+
+The initial curated connector catalogue includes PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, BigQuery, Snowflake, Redshift, Databricks, Amazon S3, Azure Blob Storage and Google Cloud Storage. The JSON examples are starter templates; always validate against the installed connector's published specification and version. Connector creation is not equivalent to a successful database login test.
