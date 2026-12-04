@@ -5,6 +5,7 @@ import { DataServiceApiError, engineFor } from '@/lib/data-service/client';
 import { buildConfiguredStreams } from '@/lib/data-service/connection-config';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { apiError } from '@/lib/errors/api-error';
 
 const schema = z.object({
   projectId: z.string().min(1),
@@ -46,7 +47,7 @@ export async function POST(request: Request) {
   if (auth.error) return auth.error;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: { code: 'VALIDATION_ERROR', message: 'A valid pipeline and explicit stream configuration are required.', issues: parsed.error.flatten() } }, { status: 400 });
+    return apiError('VALIDATION_ERROR', 'A valid pipeline and explicit stream configuration are required.', 400, { issues: parsed.error.flatten(), suggestion: 'Enter a pipeline name of at least two characters and select at least one stream with a supported sync mode.' });
   }
 
   const values = parsed.data;
@@ -56,25 +57,23 @@ export async function POST(request: Request) {
     db.integration.findFirst({ where: { id: values.destinationIntegrationId, organizationId: auth.org.id, direction: 'DESTINATION' }, include: { installation: true } }),
   ]);
   if (!project || !source || !destination) {
-    return NextResponse.json({ error: { code: 'RESOURCE_NOT_FOUND', message: 'Project, source, or destination was not found in this workspace.' } }, { status: 404 });
+    return apiError('RESOURCE_NOT_FOUND', 'Project, source or destination was not found in this workspace.', 404);
   }
   if (source.projectId !== project.id || destination.projectId !== project.id) {
-    return NextResponse.json({ error: { code: 'PROJECT_MISMATCH', message: 'The source and destination must both belong to the selected project.' } }, { status: 400 });
+    return apiError('PROJECT_MISMATCH', 'The source and destination must both belong to the selected project.', 400, { suggestion: 'Create or select both integrations under the same ArcticShift project.' });
   }
   if (source.installationId !== destination.installationId || source.installation.workspaceId !== destination.installation.workspaceId) {
-    return NextResponse.json({ error: { code: 'INSTALLATION_MISMATCH', message: 'Source and destination must use the same installation and external workspace and workspace.' } }, { status: 400 });
+    return apiError('INSTALLATION_MISMATCH', 'Source and destination must use the same service installation and external workspace.', 400, { suggestion: 'Create both connectors using the same service installation.' });
   }
   if (source.status === 'FAILED' || destination.status === 'FAILED') {
-    return NextResponse.json({ error: { code: 'CONNECTOR_UNAVAILABLE', message: 'A connector is marked failed. Review it in Integrations before creating a pipeline.' } }, { status: 409 });
+    return apiError('CONNECTOR_UNAVAILABLE', 'A connector is marked failed. Review it in Integrations before creating a pipeline.', 409);
   }
 
   let configuredStreams: ReturnType<typeof buildConfiguredStreams>;
   try {
     configuredStreams = buildConfiguredStreams(values.configurations.streams);
   } catch (error) {
-    return NextResponse.json({
-      error: { code: 'INVALID_STREAM_CONFIGURATION', message: error instanceof Error ? error.message : 'Invalid stream configuration.' },
-    }, { status: 400 });
+    return apiError('INVALID_STREAM_CONFIGURATION', error instanceof Error ? error.message : 'Invalid stream configuration.', 400, { suggestion: 'Select a supported sync mode. Incremental streams may also require a cursor field and primary key.' });
   }
 
   try {
@@ -118,12 +117,11 @@ export async function POST(request: Request) {
       upstreamStatus: error.status,
       upstreamPath: error.path,
     } : {};
-    return NextResponse.json({
-      error: {
-        code: error instanceof DataServiceApiError ? 'DATA_CONNECTION_CREATE_FAILED' : 'PIPELINE_PERSISTENCE_FAILED',
-        message: error instanceof Error ? error.message : 'Pipeline creation failed.',
-        ...upstream,
-      },
-    }, { status: error instanceof DataServiceApiError ? 502 : 500 });
+    return apiError(
+      error instanceof DataServiceApiError ? 'DATA_CONNECTION_CREATE_FAILED' : 'PIPELINE_PERSISTENCE_FAILED',
+      error instanceof DataServiceApiError ? 'The connected service rejected the pipeline configuration.' : 'The pipeline could not be saved after the service response.',
+      error instanceof DataServiceApiError ? 502 : 500,
+      { suggestion: error instanceof DataServiceApiError ? 'Review stream modes, connector compatibility and service workspace permissions.' : 'Check the database connection and server logs using the request ID.' },
+    );
   }
 }
