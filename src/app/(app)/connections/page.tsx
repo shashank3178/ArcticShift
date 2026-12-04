@@ -61,7 +61,7 @@ export default function Connections() {
       if (!response.ok) throw new Error(data.error?.message || 'Could not load installations.');
       setItems(data.installations ?? []);
     } catch (error) {
-      setFormMsg(error instanceof Error ? error.message : 'Could not load installations.');
+      setTestMsg(error instanceof Error ? error.message : 'Could not load installations.');
     }
   }, []);
 
@@ -91,7 +91,7 @@ export default function Connections() {
       setForm(false);
       setFormMsg('');
       setV(current => ({ ...current, name: '', workspaceId: '', clientId: '', clientSecret: '' }));
-      setFormMsg('Installation saved. Test connectivity before using it.');
+      setTestMsg('Installation saved. Test connectivity before using it.');
       await load();
     } catch (error) {
       setFormMsg(error instanceof Error ? error.message : 'Could not save installation.');
@@ -109,7 +109,7 @@ export default function Connections() {
       if (!response.ok) throw new Error(data.error?.message || 'Could not delete installation.');
       setTestMsg('Installation deleted.');
       await load();
-    } catch (error) { setFormMsg(error instanceof Error ? error.message : 'Could not delete installation.'); }
+    } catch (error) { setTestMsg(error instanceof Error ? error.message : 'Could not delete installation.'); }
   }
 
   async function test(id: string) {
@@ -204,7 +204,7 @@ export default function Connections() {
               {busy ? 'Saving…' : 'Save installation'}
             </button>
           </div>
-          {formMsg && <div role="status" className="mt-3 text-sm">{formMsg}</div>}
+          {formMsg && <InlineError message={formMsg} className="mt-3" />}
         </section>
       )}
 
