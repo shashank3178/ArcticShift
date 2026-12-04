@@ -61,7 +61,7 @@ Evaluate the platform with a reproducible PostgreSQL-to-BigQuery scenario using 
 - The project is not production-certified until the security and end-to-end test plan is completed.
 
 ## Future work
-Data lineage visualization, schema drift alerts, data quality checks, run comparisons, exportable migration reports, granular role permissions and automated end-to-end connector tests.
+Data lineage visualization, schema drift alerts, data quality checks, run comparisons, richer PDF/CSV migration reports, data-quality rules, schema-drift alerts, granular role permissions and automated end-to-end connector tests.
 
 ## Evidence to attach
 - Architecture diagram and entity relationship diagram.
