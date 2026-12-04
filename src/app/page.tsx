@@ -22,7 +22,7 @@ export default function Home() {
   return <main className="min-h-screen overflow-hidden bg-[#f7f7f8] text-[#17171b]">
     <header className="absolute inset-x-0 top-0 z-30 border-b border-white/10 bg-[#111116]/75 backdrop-blur-md">
       <div className="mx-auto flex h-[68px] max-w-[1500px] items-center justify-between gap-6 px-5 lg:px-8">
-        <Link href="/" aria-label="ArcticShift home" className="flex shrink-0 items-center"><Image src="/arcticshift-inverse.svg" alt="ArcticShift" width={164} height={54} priority className="h-7 w-auto max-w-[150px] object-contain" /></Link>
+        <Link href="/" aria-label="ArcticShift home" className="flex shrink-0 items-center"><img src="https://res.cloudinary.com/ddtqsfyj/image/upload/v1796382766/arcticshift-inverse-2048.png" alt="ArcticShift" className="h-7 w-auto max-w-[150px] object-contain" /></Link>
         <div className="flex shrink-0 items-center gap-4 text-[12px] font-semibold"><Link href="/docs" className="hidden text-white/80 transition hover:text-white sm:inline">Documentation</Link><Link href="/auth/login?returnTo=/dashboard" className="hidden text-white/80 transition hover:text-white sm:inline">Sign in</Link><Link href="/auth/login?returnTo=/dashboard" className="bg-white px-4 py-2.5 text-[#111116] transition hover:bg-cyan-100">Open workspace <ArrowUpRight size={13} className="ml-1 inline"/></Link></div>
       </div>
     </header>
