@@ -74,6 +74,7 @@ Do not report expected rows or estimated throughput as measured results.
 - Errors appear next to the relevant form/action.
 - Docs links navigate to the relevant in-app sections.
 - Tables and forms remain usable at supported desktop/tablet widths.
+- Recent run history shows the last five executions and the JSON pipeline report contains only reported metrics.
 
 ## Release evidence
 Attach CI run URL, test summary, destination verification query output, screenshots and known limitations.
