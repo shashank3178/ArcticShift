@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Activity, ExternalLink, Plus, ShieldCheck } from 'lucide-react';
+import { InlineError } from '@/components/inline-error';
 
 type Installation = {
   id: string;
@@ -39,7 +40,8 @@ export default function Connections() {
   const [form, setForm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [testingId, setTestingId] = useState<string | null>(null);
-  const [msg, setMsg] = useState('');
+  const [formMsg, setFormMsg] = useState('');
+  const [testMsg, setTestMsg] = useState('');
   const [v, setV] = useState<FormValues>({
     name: '',
     deploymentType: 'CLOUD',
@@ -59,7 +61,7 @@ export default function Connections() {
       if (!response.ok) throw new Error(data.error?.message || 'Could not load installations.');
       setItems(data.installations ?? []);
     } catch (error) {
-      setMsg(error instanceof Error ? error.message : 'Could not load installations.');
+      setFormMsg(error instanceof Error ? error.message : 'Could not load installations.');
     }
   }, []);
 
@@ -87,6 +89,7 @@ export default function Connections() {
         throw new Error(data.error?.message || detail || `Save failed (${response.status}).`);
       }
       setForm(false);
+      setFormMsg('');
       setV(current => ({ ...current, name: '', workspaceId: '', clientId: '', clientSecret: '' }));
       setMsg('Installation saved. Test connectivity before using it.');
       await load();
@@ -201,10 +204,10 @@ export default function Connections() {
               {busy ? 'Saving…' : 'Save installation'}
             </button>
           </div>
+          {formMsg && <div role="status" className="mt-3 text-sm">{formMsg}</div>}
         </section>
       )}
 
-      {msg && <div role="status" className="surface p-3 text-sm">{msg}</div>}
       <section className="surface">
         <div className="p-4 font-semibold">Configured installations</div>
         {items.length ? items.map(item => (
@@ -219,14 +222,18 @@ export default function Connections() {
               <div className="text-[11px] mt-1 font-semibold" style={{ color: item.lastSuccessAt && (!item.lastHealthCheck || new Date(item.lastSuccessAt) >= new Date(item.lastHealthCheck)) ? 'var(--teal)' : 'var(--muted)' }}>{item.lastSuccessAt && (!item.lastHealthCheck || new Date(item.lastSuccessAt) >= new Date(item.lastHealthCheck)) ? 'HEALTHY' : item.lastHealthCheck ? 'CHECK FAILED / NEEDS RETEST' : 'NOT TESTED'}</div>
             </div>
             <button className="btn" onClick={() => remove(item.id)}>Delete</button>
-            <button className="btn" disabled={testingId !== null} onClick={() => test(item.id)}>
-              {testingId === item.id ? 'Testing…' : 'Test connectivity'}
-            </button>
+            <div className="flex flex-col items-start gap-1">
+              <button className="btn" disabled={testingId !== null} onClick={() => { setTestMsg(''); void test(item.id); }}>
+                {testingId === item.id ? 'Testing…' : 'Test connectivity'}
+              </button>
+              {testingId === item.id && testMsg && <span role="status" className="max-w-56 text-xs muted">{testMsg}</span>}
+            </div>
             {item.deploymentType === 'SELF_MANAGED' && <a className="btn" href={item.baseUrl.replace('/api/public/v1', '')} target="_blank" rel="noreferrer">Open service console <ExternalLink size={13} /></a>}
           </div>
         )) : (
           <div className="p-12 text-center muted text-sm">No installations configured. Add one to discover connector definitions.</div>
         )}
+        {testMsg && !testingId && <div role="status" className="border-t p-3 text-sm" style={{ borderColor: 'var(--line)' }}>{testMsg}</div>}
       </section>
     </div>
   );
