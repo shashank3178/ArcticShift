@@ -20,33 +20,23 @@ function MiniPlatform() {
 
 export default function Home() {
   return <main className="min-h-screen overflow-hidden bg-[#f7f7f8] pt-[68px] text-[#17171b]">
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/[.16] bg-[#111116]/65 shadow-[0_8px_32px_rgba(0,0,0,.22)] backdrop-blur-2xl supports-[backdrop-filter]:bg-[#111116]/55">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-black shadow-[0_4px_18px_rgba(0,0,0,.28)]">
       <div className="mx-auto flex h-[68px] max-w-[1500px] items-center justify-between gap-6 px-5 lg:px-8">
         <Link href="/" aria-label="ArcticShift home" className="flex shrink-0 items-center"><img src="https://res.cloudinary.com/ddtqsfyj/image/upload/v1796382766/arcticshift-inverse-2048.png" alt="ArcticShift" className="h-18 w-auto max-w-[205px] object-contain" /></Link>
         <div className="flex shrink-0 items-center gap-4 text-[12px] font-semibold"><Link href="/docs" className="hidden text-white/80 transition hover:text-white sm:inline">Documentation</Link><Link href="/auth/login?returnTo=/dashboard" className="hidden text-white/80 transition hover:text-white sm:inline">Sign in</Link><Link href="/auth/login?returnTo=/dashboard" className="bg-white px-4 py-2.5 text-[#111116] transition hover:bg-cyan-100">Open workspace <ArrowUpRight size={13} className="ml-1 inline" /></Link></div>
       </div>
     </header>
 
-    <section className="relative isolate min-h-[calc(100svh-68px)] overflow-hidden bg-[#111116] text-white">
+    <section className="relative isolate min-h-[calc(100svh-68px)] overflow-hidden bg-black text-white">
       <div className="absolute inset-0 -z-30 bg-cover bg-center" style={{ backgroundImage: "url('/images/arcticshift-hero-bg.jpg')" }} />
-      <div className="absolute inset-0 -z-20 bg-[#111116]/85" />
-      <div className="absolute inset-0 -z-10 opacity-30" style={{ backgroundImage: "radial-gradient(ellipse at 50% 42%, transparent 0%, rgba(10,10,14,.35) 65%, #111116 100%), linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px)", backgroundSize: "100% 100%, 112px 112px, 112px 112px" }} />
+      <div className="absolute inset-0 -z-20 bg-black/90" />
+      <div className="absolute inset-0 -z-10 opacity-30" style={{ backgroundImage: "radial-gradient(ellipse at 50% 42%, transparent 0%, rgba(0,0,0,.45) 65%, #000 100%), linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px)", backgroundSize: "100% 100%, 112px 112px, 112px 112px" }} />
       <div className="pointer-events-none absolute inset-y-[68px] left-1/2 hidden w-[min(670px,90vw)] -translate-x-1/2 border-x border-white/[.09] md:block" />
       <div className="relative mx-auto min-h-[calc(100svh-124px)] max-w-[1500px] px-5 pb-20 pt-20 sm:pt-24 lg:px-8 lg:pt-24">
-        <div className="mx-auto w-full max-w-[670px] md:ml-[31%] md:mr-0">
-          <h1 className="max-w-[700px] text-[clamp(2.8rem,5.2vw,5.25rem)] font-semibold leading-[.99] tracking-[-.065em] text-white">Move data with confidence. <span className="text-white/55">From source to production.</span></h1>
-          <p className="mt-5 max-w-[390px] text-[14px] leading-[1.55] text-white/65 sm:text-[15px]">Connect your databases, shape reliable pipelines, and keep every data movement in view.</p>
+        <div className="mx-auto w-full max-w-[670px] md:ml-[24%] md:mr-0">
+          <h1 className="max-w-[780px] text-[clamp(3.6rem,6.75vw,6.8rem)] font-semibold leading-[.99] tracking-[-.065em] text-white">Move data with confidence. <span className="text-white/55">From source to production.</span></h1>
+          <p className="mt-5 max-w-[500px] text-[15px] leading-[1.6] text-white/65 sm:text-[17px]">The data integration control plane to connect, orchestrate, and monitor every pipeline across your organization.</p>
           <Link href="/auth/login?returnTo=/dashboard" className="mt-6 flex h-[46px] w-[225px] items-center justify-between bg-gradient-to-r from-orange-500/80 to-fuchsia-700/80 px-4 text-[12px] font-bold text-white transition hover:brightness-110">Start building with ArcticShift <ArrowRight size={15} /></Link>
-        </div>
-        <div className="pointer-events-none absolute bottom-[88px] left-[7%] hidden w-[250px] rounded-2xl border border-white/20 bg-white/[.09] p-4 shadow-[0_18px_55px_rgba(0,0,0,.34)] ring-1 ring-inset ring-white/[.06] backdrop-blur-2xl md:block">
-          <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-200/20 bg-cyan-300/10 text-cyan-200"><Activity size={15} /></span><span className="text-[9px] font-bold tracking-[.16em] text-white/65">PIPELINE ACTIVITY</span></div><span className="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-2 py-1 text-[8px] font-semibold tracking-wide text-emerald-200">LIVE</span></div>
-          <div className="mt-4 text-[13px] font-semibold text-white">Every sync, one clear view</div><p className="mt-1.5 text-[10px] leading-[1.55] text-white/55">Inspect runs, throughput and outcomes across your workspace.</p>
-          <div className="mt-4 grid grid-cols-2 gap-2"><div className="rounded-lg border border-white/10 bg-black/15 px-3 py-2"><div className="text-[8px] tracking-wider text-white/40">LATEST RUN</div><div className="mt-1 text-[11px] font-semibold text-white">Completed</div></div><div className="rounded-lg border border-white/10 bg-black/15 px-3 py-2"><div className="text-[8px] tracking-wider text-white/40">MONITORING</div><div className="mt-1 text-[11px] font-semibold text-cyan-100">Real-time</div></div></div>
-        </div>
-        <div className="pointer-events-none absolute bottom-[88px] right-[7%] hidden w-[250px] rounded-2xl border border-white/20 bg-white/[.09] p-4 shadow-[0_18px_55px_rgba(0,0,0,.34)] ring-1 ring-inset ring-white/[.06] backdrop-blur-2xl md:block">
-          <div className="flex items-center gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-200/20 bg-cyan-300/10 text-cyan-200"><GitBranch size={15} /></span><span className="text-[9px] font-bold tracking-[.16em] text-white/65">DATA CONNECTION</span><span className="ml-auto h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,.8)]" /></div>
-          <div className="mt-4 text-[13px] font-semibold text-white">A connected data stack</div>
-          <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/15 px-3 py-3"><div className="min-w-0"><div className="text-[8px] tracking-wider text-white/40">SOURCE</div><div className="mt-1 flex items-center gap-1.5 text-[10px] font-semibold text-white"><Database size={12} className="text-cyan-200" />PostgreSQL</div></div><div className="flex shrink-0 items-center text-cyan-200"><span className="h-px w-3 bg-cyan-200/70" /><ArrowRight size={14} /><span className="h-px w-3 bg-cyan-200/70" /></div><div className="min-w-0 text-right"><div className="text-[8px] tracking-wider text-white/40">DESTINATION</div><div className="mt-1 flex items-center justify-end gap-1.5 text-[10px] font-semibold text-white">BigQuery<Database size={12} className="text-cyan-200" /></div></div></div>
         </div>
         <div className="absolute bottom-10 left-5 hidden -rotate-90 origin-bottom-left text-[8px] font-semibold tracking-[.25em] text-white/30 lg:block">DATA IN MOTION</div>
       </div>
