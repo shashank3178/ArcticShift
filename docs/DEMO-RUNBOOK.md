@@ -22,7 +22,8 @@ Show a complete data movement workflow from PostgreSQL to BigQuery and explain t
 7. **Execution:** run the pipeline and open the job monitor.
 8. **Metrics:** explain only rows/bytes/duration actually returned by the job API.
 9. **Verification:** run destination-side SQL and show the row counts.
-10. **Documentation:** open the connector reference and troubleshooting sections.
+10. **Reporting:** export the pipeline JSON report and explain the recent-run comparison.
+11. **Documentation:** open the connector reference and troubleshooting sections.
 
 ## Destination verification example
 Use the dataset and table names actually produced by the connector. A generic BigQuery check is:
