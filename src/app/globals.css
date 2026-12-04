@@ -74,7 +74,7 @@ header[ class~="sticky" ] { min-width: 0; }
 /* Homepage platform ticker */
 .platform-marquee { width: 100%; overflow: hidden; }
 .platform-track { display: flex; width: max-content; align-items: center; animation: platform-marquee-scroll 34s linear infinite; }
-.platform-marquee:hover .platform-track { animation-play-state: paused; }
+
 .platform-word { display: inline-flex; align-items: center; padding: 0 2.5rem; color: #ffffff; font-size: 11px; font-weight: 750; letter-spacing: .16em; white-space: nowrap; }
 
 @keyframes platform-marquee-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
