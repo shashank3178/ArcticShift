@@ -151,5 +151,7 @@ GitHub Actions runs dependency installation, type checking, Prisma migration val
 - [Verification and test plan](docs/TEST-PLAN.md)
 - [Live demonstration runbook](docs/DEMO-RUNBOOK.md)
 - [Resume and academic summary](docs/RESUME-AND-ACADEMIC-SUMMARY.md)
+- [Architecture diagrams and data model](docs/ARCHITECTURE-DIAGRAM.md)
+- [University presentation outline](docs/PROJECT-PRESENTATION.md)
 
 The initial curated connector catalogue includes PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, BigQuery, Snowflake, Redshift, Databricks, Amazon S3, Azure Blob Storage and Google Cloud Storage. The JSON examples are starter templates; always validate against the installed connector's published specification and version. Connector creation is not equivalent to a successful database login test.
