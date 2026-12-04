@@ -35,16 +35,16 @@ export function Shell({ children, user }: { children: React.ReactNode; user: { n
       <div className="mt-auto rounded-lg p-3" style={{ background: 'var(--bg)' }}><div className="text-xs font-semibold">ArcticShift</div><div className="mt-1 text-[11px] muted">Data integration platform</div></div>
     </aside>
     <div className="lg:pl-64 min-w-0">
-      <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center gap-3 border-b px-4 py-2 md:px-7" style={{ background: 'var(--panel)', borderColor: 'var(--line)' }}>
+      <header className="sticky top-0 z-30 flex h-14 min-h-14 flex-nowrap items-center gap-3 overflow-hidden border-b px-3 md:px-6" style={{ background: 'var(--panel)', borderColor: 'var(--line)' }}>
         <button className="lg:hidden" onClick={() => setOpen(true)} aria-label="Open navigation"><Menu size={20}/></button>
         <div className="hidden items-center gap-2 text-sm md:flex"><span className="muted">Workspace</span><ChevronRight size={14} className="muted"/><b>{label}</b></div>
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 min-w-0">
+        <div className="ml-auto flex min-w-0 flex-nowrap items-center justify-end gap-2 overflow-x-auto">
           <label className="sr-only" htmlFor="workspace-switcher">Active workspace</label>
-          <select id="workspace-switcher" className="field max-w-48 py-2 text-xs" value={active} disabled={switching} onChange={e => switchWorkspace(e.target.value)}>{workspaces.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}</select>
-          <button className="btn py-2" title="Create workspace" onClick={createWorkspace}><Plus size={14}/><span className="hidden sm:inline">Workspace</span></button>
-          <div className="hidden text-right sm:block"><div className="text-[10px] muted">Signed in as</div><div className="text-xs font-semibold">{user.name ?? user.email ?? 'Your account'}</div><div className="text-[11px] muted">{user.email}</div></div>
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold" style={{ background: 'var(--frost)', color: 'var(--navy)' }}>{(user.name ?? user.email ?? 'A').slice(0,1).toUpperCase()}</div>
-          <a className="btn" href="/auth/logout">Sign out</a>
+          <select id="workspace-switcher" className="field w-32 shrink-0 py-1.5 text-xs sm:w-40" value={active} disabled={switching} onChange={e => switchWorkspace(e.target.value)}>{workspaces.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}</select>
+          <button className="btn shrink-0 py-1.5" title="Create workspace" onClick={createWorkspace}><Plus size={14}/><span className="hidden sm:inline">Workspace</span></button>
+          <div className="hidden shrink-0 text-right xl:block"><div className="text-[10px] muted">Signed in as</div><div className="text-xs font-semibold">{user.name ?? user.email ?? 'Your account'}</div><div className="text-[11px] muted">{user.email}</div></div>
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold" style={{ background: 'var(--frost)', color: 'var(--navy)' }}>{(user.name ?? user.email ?? 'A').slice(0,1).toUpperCase()}</div>
+          <a className="btn shrink-0 py-1.5" href="/auth/logout">Sign out</a>
         </div>
       </header>
       <main className="mx-auto w-full max-w-[1500px] min-w-0 p-4 md:p-7">{children}</main>
