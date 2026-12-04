@@ -72,7 +72,7 @@ export default function Connections() {
   async function save() {
     if (busy) return;
     setBusy(true);
-    setMsg('');
+    setFormMsg('');
     try {
       const response = await fetch('/api/engine-installations', {
         method: 'POST',
@@ -91,10 +91,10 @@ export default function Connections() {
       setForm(false);
       setFormMsg('');
       setV(current => ({ ...current, name: '', workspaceId: '', clientId: '', clientSecret: '' }));
-      setMsg('Installation saved. Test connectivity before using it.');
+      setFormMsg('Installation saved. Test connectivity before using it.');
       await load();
     } catch (error) {
-      setMsg(error instanceof Error ? error.message : 'Could not save installation.');
+      setFormMsg(error instanceof Error ? error.message : 'Could not save installation.');
     } finally {
       setBusy(false);
     }
@@ -102,19 +102,19 @@ export default function Connections() {
 
   async function remove(id: string) {
     if (!confirm('Delete this installation? It must have no source or destination integrations.')) return;
-    setMsg('');
+    setTestMsg('');
     try {
       const response = await fetch('/api/engine-installations/' + encodeURIComponent(id), { method: 'DELETE', signal: AbortSignal.timeout(30000) });
       const data = await readResponse(response);
       if (!response.ok) throw new Error(data.error?.message || 'Could not delete installation.');
-      setMsg('Installation deleted.');
+      setTestMsg('Installation deleted.');
       await load();
-    } catch (error) { setMsg(error instanceof Error ? error.message : 'Could not delete installation.'); }
+    } catch (error) { setFormMsg(error instanceof Error ? error.message : 'Could not delete installation.'); }
   }
 
   async function test(id: string) {
     setTestingId(id);
-    setMsg('Testing service API connectivity…');
+    setTestMsg('Testing service API connectivity…');
     try {
       const response = await fetch(`/api/engine-installations/${id}/test`, {
         method: 'POST',
@@ -122,10 +122,10 @@ export default function Connections() {
       });
       const data = await readResponse(response);
       if (!response.ok || !data.ok) throw new Error(data.error || `Connection test failed (${response.status}).`);
-      setMsg(`Connected successfully · ${data.workspaceCount} accessible workspace(s).`);
+      setTestMsg(`Connected successfully · ${data.workspaceCount} accessible workspace(s).`);
       await load();
     } catch (error) {
-      setMsg(error instanceof Error ? error.message : 'Connection test failed.');
+      setTestMsg(error instanceof Error ? error.message : 'Connection test failed.');
     } finally {
       setTestingId(null);
     }
