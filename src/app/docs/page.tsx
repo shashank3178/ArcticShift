@@ -1,25 +1,115 @@
 import Link from 'next/link';
 import { ArrowLeftRight, Boxes, Database, KeyRound, Layers3, Play, RefreshCw, ShieldCheck } from 'lucide-react';
+import { connectorTemplates } from '@/lib/connectors/catalog';
 
 const sections = [
-  { id: 'workspaces', title: '1. Workspaces and installations', icon: Layers3 },
-  { id: 'integrations', title: '2. Add source and destination integrations', icon: Boxes },
-  { id: 'streams', title: '3. Discover streams and configure a pipeline', icon: Database },
-  { id: 'runs', title: '4. Run, schedule and monitor', icon: Play },
-  { id: 'metrics', title: '5. Metrics and size reporting', icon: RefreshCw },
-  { id: 'security', title: '6. Security and troubleshooting', icon: ShieldCheck },
+  { id: 'overview', title: 'Overview', icon: Layers3 },
+  { id: 'workspace', title: 'Workspace and installation', icon: KeyRound },
+  { id: 'connectors', title: 'Create integrations', icon: Boxes },
+  { id: 'templates', title: 'Connector JSON templates', icon: Database },
+  { id: 'pipelines', title: 'Build a pipeline', icon: ArrowLeftRight },
+  { id: 'monitor', title: 'Run and monitor', icon: Play },
+  { id: 'security', title: 'Security and troubleshooting', icon: ShieldCheck },
 ];
+
 export default function DocsPage() {
- return <div className="mx-auto max-w-6xl space-y-8 min-w-0">
-  <header><div className="text-xs font-semibold tracking-widest muted">ARCTICSHIFT / DOCUMENTATION</div><h1 className="mt-2 text-3xl font-bold">Getting started</h1><p className="mt-2 max-w-3xl text-sm leading-6 muted">A practical guide to workspaces, database connections, integrations, stream discovery, pipelines, monitoring and safe day-to-day operations.</p></header>
-  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{sections.map(({id,title,icon:Icon})=><a key={id} href={'#'+id} className="surface flex items-center gap-3 p-4 hover:border-blue-300"><Icon size={18} style={{color:'var(--blue)'}}/><span className="text-sm font-semibold">{title}</span></a>)}</div>
-  <section id="workspaces" className="surface scroll-mt-24 p-5 md:p-7 space-y-4"><h2 className="text-xl font-bold">1. Workspaces and installations</h2><p className="text-sm muted leading-6">A workspace is the tenant boundary for its members, projects, installations, integrations, pipelines and activity. Use the workspace selector in the top bar to switch between workspaces. The Workspace button creates another workspace under your account. Data in one workspace is isolated from another.</p><ol className="list-decimal space-y-2 pl-5 text-sm leading-6"><li>Open <Link className="font-semibold" style={{color:'var(--blue)'}} href="/connections">Connections</Link> and choose Add installation.</li><li>If you do not already have an external workspace, create one in the connected service first. Copy its workspace ID from the workspace list or workspace URL. Then choose the hosted or self-managed deployment type and enter a descriptive installation name.</li><li>For hosted deployments, use the public API base URL configured by the platform. For self-managed deployments, use the service API base URL supplied by your administrator. The application normalizes the self-managed public API path.</li><li>Create an API application in your data-movement service account and copy its client ID and client secret into the form. These credentials are encrypted before storage.</li><li>Save the installation and run Test connectivity. A successful test confirms the API credentials and endpoint can be reached; it does not test every database connector credential.</li></ol><p className="text-xs muted">The workspace ID belongs to the external data-movement workspace, not the ArcticShift workspace or project. You can retrieve it from that service's workspace list or its workspace URL.</p></section>
-  <section id="integrations" className="surface scroll-mt-24 p-5 md:p-7 space-y-4"><h2 className="text-xl font-bold">2. Add source and destination integrations</h2><p className="text-sm muted leading-6">An integration represents a configured connector resource. A source reads data; a destination receives it. Create both resources inside the same ArcticShift project and the same external installation/workspace before creating a pipeline.</p><ol className="list-decimal space-y-2 pl-5 text-sm leading-6"><li>Open <Link className="font-semibold" style={{color:'var(--blue)'}} href="/integrations">Integrations</Link> and select the installation whose workspace should own the connector.</li><li>Load workspace definitions. This retrieves source and destination connector definitions available to that workspace.</li><li>Choose Sources or Destinations, select the project, enter a resource name and connector type, then provide the connector-specific configuration.</li><li>Supply host, port, database, username, password, SSL and schema fields exactly as required by the connector. Do not paste a connection URL into a JSON-only configuration field unless the connector schema explicitly expects a URL.</li><li>Create the resource. Repeat for the other side of the data flow.</li></ol><div className="rounded-lg p-4 text-sm" style={{background:'var(--bg)'}}><b>Database networking matters.</b><p className="mt-1 muted leading-6">A hosted data-movement worker cannot reach a database bound only to your laptop's localhost. Use a network-reachable database endpoint, private networking supported by your deployment, or a self-managed worker inside the database network. Prefer TLS and least-privilege database users.</p></div><p className="text-xs muted">Some connectors expose configuration schemas that the UI can render as forms. If a connector has no available schema metadata, the configuration JSON fallback is used. Successful resource creation is not represented as a verified database login unless an explicit connectivity test has run.</p></section>
-  <section id="streams" className="surface scroll-mt-24 p-5 md:p-7 space-y-4"><h2 className="text-xl font-bold">3. Discover streams and configure a pipeline</h2><p className="text-sm muted leading-6">A stream is a logical group of records, commonly a database table or API endpoint. Discovery reads the source catalog and exposes supported sync modes and fields.</p><ol className="list-decimal space-y-2 pl-5 text-sm leading-6"><li>Open <Link className="font-semibold" style={{color:'var(--blue)'}} href="/pipelines/new">Create pipeline</Link>, choose the project, pipeline name, source and destination.</li><li>Both integrations must belong to the selected project and the same installation/workspace.</li><li>Select Discover streams. Use Force refresh schema when you need a fresh catalog instead of the cached discovery result.</li><li>Select the streams to replicate and review each stream's available mode.</li><li><b>Full refresh + append</b> reads the full stream and appends rows. <b>Full refresh + overwrite</b> replaces the destination stream's contents. <b>Incremental</b> reads changes using a cursor field; the cursor must be valid for the source. Deduplicated modes require suitable primary-key configuration.</li><li>Choose the destination namespace and a schedule. Cron schedules are interpreted in UTC. The upstream scheduler limits recurring schedules to no more frequent than hourly; choose Manual for user-triggered runs.</li><li>Create the pipeline, then choose Run now for the initial sync.</li></ol><p className="text-xs muted">Changing stream configuration can affect destination data. Review overwrite and refresh behavior carefully before applying changes to production tables.</p></section>
-  <section id="runs" className="surface scroll-mt-24 p-5 md:p-7 space-y-4"><h2 className="text-xl font-bold">4. Run, schedule and monitor</h2><p className="text-sm muted leading-6">A pipeline stores the source/destination relationship, stream configuration and schedule. A run is a separate job. Creating a pipeline does not itself copy data.</p><ul className="list-disc space-y-2 pl-5 text-sm leading-6"><li>Use Run now on the Pipelines page to start a manual sync.</li><li>Use the inline status and progress indicator to see the latest job without opening another page.</li><li>Open Monitor or Activity for persisted job history, cumulative metrics, elapsed time and sampled throughput graphs.</li><li>Rename a pipeline from its action menu. Rediscover opens the existing pipeline with its project/source/destination preselected. Discover the current source catalog, review the selected streams and save the refreshed configuration back to the same pipeline.</li><li>Deleting a pipeline removes the remote connection configuration and local pipeline/job history. It does not delete source resources, destination resources or data already written to the destination.</li></ul></section>
-  <section id="metrics" className="surface scroll-mt-24 p-5 md:p-7 space-y-4"><h2 className="text-xl font-bold">5. Metrics and size reporting</h2><p className="text-sm muted leading-6">The live job endpoint provides cumulative bytes transferred, cumulative rows synced, status, start time and duration when the installed service version returns those fields. ArcticShift stores the latest totals and timestamped samples in PostgreSQL so the monitor can restore its charts after a refresh.</p><ul className="list-disc space-y-2 pl-5 text-sm leading-6"><li>Transferred bytes describe the amount reported for that job; they are not necessarily the full physical size of the source database.</li><li>Rows synced are the records reported as synced by the job API; a null value means the provider did not report it.</li><li>Throughput is calculated from differences between successive cumulative samples and their actual elapsed timestamps.</li><li>The job status API does not provide a reliable total expected row count. Therefore a precise in-progress percentage cannot be calculated from that endpoint alone. The progress bar is indeterminate while running and reaches 100% only when the job succeeds.</li><li>There is no universal, connector-independent database-size metric. Exact database/object sizes require connector-specific metadata or database privileges and queries. ArcticShift does not fabricate a size estimate when that data is unavailable.</li></ul></section>
-  <section id="security" className="surface scroll-mt-24 p-5 md:p-7 space-y-4"><h2 className="text-xl font-bold">6. Security and troubleshooting</h2><ul className="list-disc space-y-2 pl-5 text-sm leading-6"><li>Use dedicated read-only source credentials where possible and restrict destination credentials to the target schema.</li><li>Use TLS for database connections and do not expose database ports publicly without network controls.</li><li>Never commit .env files, client secrets, database passwords or the application encryption key.</li><li>Keep the same application encryption key across deployments. Rotating it without re-encrypting stored credentials makes existing encrypted credentials unreadable.</li><li>If stream discovery fails, verify that both resources exist in the same external workspace, the source is reachable, credentials are valid and the connector supports discovery.</li><li>If a sync fails, inspect the job's readable error message, connector logs in the underlying service and source/destination permissions. A pipeline can be created successfully even if its first sync later fails.</li><li>If live metrics are temporarily unavailable, the last saved job totals remain visible and the UI identifies that the current sample is stale.</li></ul><p className="text-xs muted">For setup and environment configuration, see <Link className="font-semibold" style={{color:'var(--blue)'}} href="/settings">Workspace settings</Link> or the repository README.</p></section>
-  <footer className="text-xs muted">This guide describes the behavior exposed by the configured public API and the ArcticShift application. Connector-specific fields, supported sync modes and capabilities vary by connector and deployment version.</footer>
-  <div className="desktop-required" role="status"><div className="rounded-xl border bg-white p-5 text-center shadow-xl"><div className="text-base font-bold">Please use ArcticShift on a desktop</div><p className="mt-2 text-sm">The workspace is designed for a desktop, laptop or wide tablet. Open this page on a wider screen for the best experience.</p></div></div>
- </div>;
+  return (
+    <div className="mx-auto max-w-6xl min-w-0 space-y-8">
+      <header>
+        <div className="text-xs font-semibold tracking-widest muted">ARCTICSHIFT / DOCUMENTATION</div>
+        <h1 className="mt-2 text-3xl font-bold">Documentation</h1>
+        <p className="mt-2 max-w-3xl text-sm leading-6 muted">A practical guide to configuring connectors, creating data pipelines and verifying data movement.</p>
+      </header>
+
+      <nav aria-label="Documentation sections" className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        {sections.map(({ id, title, icon: Icon }) => <a key={id} href={'#' + id} className="surface flex items-center gap-3 p-3 text-sm font-semibold hover:border-blue-300"><Icon size={17} style={{ color: 'var(--teal)' }}/>{title}</a>)}
+      </nav>
+
+      <section id="overview" className="surface scroll-mt-20 space-y-3 p-5">
+        <h2 className="text-xl font-bold">1. How ArcticShift works</h2>
+        <p className="text-sm leading-6 muted">ArcticShift is a multi-tenant management and orchestration application for data integration. It stores workspace resources, connector references, pipeline configuration and execution history. The connected execution service runs the actual connector jobs and moves data between systems.</p>
+        <div className="grid gap-2 md:grid-cols-3">
+          <div className="rounded-md p-3" style={{ background: 'var(--bg)' }}><b className="text-sm">Source</b><p className="mt-1 text-xs muted">Reads tables, collections or objects.</p></div>
+          <div className="rounded-md p-3" style={{ background: 'var(--bg)' }}><b className="text-sm">Pipeline</b><p className="mt-1 text-xs muted">Selects streams, sync modes and destination namespace.</p></div>
+          <div className="rounded-md p-3" style={{ background: 'var(--bg)' }}><b className="text-sm">Destination</b><p className="mt-1 text-xs muted">Receives the replicated data.</p></div>
+        </div>
+      </section>
+
+      <section id="workspace" className="surface scroll-mt-20 space-y-3 p-5">
+        <h2 className="text-xl font-bold">2. Workspace and service installation</h2>
+        <ol className="list-decimal space-y-2 pl-5 text-sm leading-6">
+          <li>Create or select a workspace using the workspace selector in the top navigation.</li>
+          <li>Open <Link className="font-semibold" style={{ color: 'var(--blue)' }} href="/connections">Connections</Link> and choose Add installation.</li>
+          <li>Choose the hosted or self-managed deployment type. Supply the external service workspace ID and application credentials.</li>
+          <li>Save the installation, then run Test connectivity. A successful result verifies the service API connection; it does not validate every database credential.</li>
+        </ol>
+        <p className="text-xs muted">The external service workspace ID is different from the ArcticShift workspace and project IDs. Hosted workers must be able to reach the database endpoint; a laptop-only localhost address is not reachable from a remote worker.</p>
+      </section>
+
+      <section id="connectors" className="surface scroll-mt-20 space-y-3 p-5">
+        <h2 className="text-xl font-bold">3. Create source and destination integrations</h2>
+        <ol className="list-decimal space-y-2 pl-5 text-sm leading-6">
+          <li>Open <Link className="font-semibold" style={{ color: 'var(--blue)' }} href="/integrations">Integrations</Link>.</li>
+          <li>Choose Source or Destination, then select the installation and project.</li>
+          <li>Select the database, warehouse or cloud storage connector.</li>
+          <li>Replace every placeholder in the JSON configuration with the real values for that system. Do not leave any value such as <code>&lt;DATABASE_HOST&gt;</code>.</li>
+          <li>Create the connector. Repeat for the other side of the data flow.</li>
+        </ol>
+        <p className="text-xs muted">Source and destination connector availability and configuration fields can differ. ArcticShift displays a curated set of common connectors; the selected connector version's published specification remains authoritative.</p>
+      </section>
+
+      <section id="templates" className="surface scroll-mt-20 space-y-4 p-5">
+        <div><h2 className="text-xl font-bold">4. Connector JSON templates</h2><p className="mt-1 text-sm muted">These examples are direction-specific starting points. Replace placeholders and verify fields against the connected service's connector specification before creating a resource.</p></div>
+        <div className="space-y-3">
+          {connectorTemplates.map(connector => (
+            <details key={connector.id} className="rounded-md border p-3" style={{ borderColor: 'var(--line)' }}>
+              <summary className="cursor-pointer text-sm font-semibold">{connector.name} <span className="ml-2 text-xs muted">{connector.category} · {connector.directions.join(' / ')}</span></summary>
+              <p className="my-2 text-xs muted">{connector.note}</p>
+              <div className="grid gap-3 lg:grid-cols-2">
+                {connector.directions.includes('SOURCE') && connector.source && <div><h3 className="mb-1 text-xs font-bold">SOURCE</h3><pre className="max-h-80 overflow-auto rounded-md p-3 text-xs leading-5" style={{ background: 'var(--bg)' }}>{JSON.stringify(connector.source, null, 2)}</pre></div>}
+                {connector.directions.includes('DESTINATION') && connector.destination && <div><h3 className="mb-1 text-xs font-bold">DESTINATION</h3><pre className="max-h-80 overflow-auto rounded-md p-3 text-xs leading-5" style={{ background: 'var(--bg)' }}>{JSON.stringify(connector.destination, null, 2)}</pre></div>}
+              </div>
+            </details>
+          ))}
+        </div>
+        <p className="text-xs muted">Templates are not a guarantee that every field is accepted by every connector version. Connector specifications may add required fields, nested authentication objects or different field names. If the service returns a specification, follow it.</p>
+      </section>
+
+      <section id="pipelines" className="surface scroll-mt-20 space-y-3 p-5">
+        <h2 className="text-xl font-bold">5. Build a pipeline</h2>
+        <ol className="list-decimal space-y-2 pl-5 text-sm leading-6">
+          <li>Open <Link className="font-semibold" style={{ color: 'var(--blue)' }} href="/pipelines/new">Create pipeline</Link>. Select a project, enter a name of at least two characters, and choose the source and destination.</li>
+          <li>Both connectors must belong to the selected project and the same service installation/workspace.</li>
+          <li>Discover streams. If the schema has changed, use the refresh option to request a fresh discovery.</li>
+          <li>Select the streams to migrate. Choose an explicit sync mode for each selected stream.</li>
+          <li>For an initial copy, Full Refresh – Overwrite is commonly suitable for a clean destination. Review its destructive overwrite behavior before using it with existing data.</li>
+          <li>Configure the destination namespace, optional prefix and schedule. Cron schedules use UTC and recurring schedules are subject to the upstream service's scheduling limits.</li>
+          <li>Create the pipeline. Creating it configures the workflow; it does not itself guarantee a successful data transfer.</li>
+        </ol>
+      </section>
+
+      <section id="monitor" className="surface scroll-mt-20 space-y-3 p-5">
+        <h2 className="text-xl font-bold">6. Run and monitor data movement</h2>
+        <ul className="list-disc space-y-2 pl-5 text-sm leading-6">
+          <li>Use Run now on the <Link className="font-semibold" style={{ color: 'var(--blue)' }} href="/pipelines">Pipelines</Link> page to start a manual execution.</li>
+          <li>Open <Link className="font-semibold" style={{ color: 'var(--blue)' }} href="/activity">Activity</Link> to inspect job history, status, elapsed time and metrics returned by the execution service.</li>
+          <li>Rows and bytes are reported only when the upstream job API provides them. ArcticShift does not invent missing metrics or estimate physical database size.</li>
+          <li>Verify destination tables independently using the destination database or warehouse query editor.</li>
+        </ul>
+      </section>
+
+      <section id="security" className="surface scroll-mt-20 space-y-3 p-5">
+        <h2 className="text-xl font-bold">7. Security and troubleshooting</h2>
+        <ul className="list-disc space-y-2 pl-5 text-sm leading-6">
+          <li>Use dedicated database users with only the schema/table permissions required for the pipeline.</li>
+          <li>Use TLS where supported. Never commit credentials or place them in screenshots, support tickets or source control.</li>
+          <li>Service application secrets are encrypted at rest and are not returned to the browser. Keep the application encryption key stable and backed up securely; rotating it without re-encrypting existing values can make stored credentials unreadable.</li>
+          <li>When stream discovery returns no streams, verify source permissions, schema selection, source/destination compatibility, workspace IDs and that both resources belong to the same installation.</li>
+          <li>When pipeline validation fails, inspect the field-level response. A pipeline name must contain at least two characters and at least one stream with an explicit sync mode must be selected.</li>
+          <li>A hosted execution service cannot reach a database listening only on your computer's localhost. Use a reachable endpoint or a properly configured self-managed deployment.</li>
+        </ul>
+        <p className="text-xs muted">For security-sensitive deployments, also review network egress restrictions, tenant authorization, audit logs, secret rotation and the deployment's access-control configuration.</p>
+      </section>
+    </div>
+  );
 }
