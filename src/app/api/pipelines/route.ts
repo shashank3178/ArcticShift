@@ -113,10 +113,6 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({ pipeline }, { status: 201 });
   } catch (error) {
-    const upstream = error instanceof DataServiceApiError ? {
-      upstreamStatus: error.status,
-      upstreamPath: error.path,
-    } : {};
     return apiError(
       error instanceof DataServiceApiError ? 'DATA_CONNECTION_CREATE_FAILED' : 'PIPELINE_PERSISTENCE_FAILED',
       error instanceof DataServiceApiError ? 'The connected service rejected the pipeline configuration.' : 'The pipeline could not be saved after the service response.',
