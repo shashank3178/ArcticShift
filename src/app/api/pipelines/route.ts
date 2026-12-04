@@ -35,7 +35,7 @@ export async function GET() {
       project: { select: { id: true, name: true } },
       source: true,
       destination: true,
-      jobs: { take: 1, orderBy: { createdAt: 'desc' } },
+      jobs: { take: 5, orderBy: { createdAt: 'desc' } },
     },
     orderBy: { updatedAt: 'desc' },
   });
