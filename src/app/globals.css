@@ -69,3 +69,13 @@ header[ class~="sticky" ] { min-width: 0; }
 @media (max-width: 767px) {
   .desktop-required { display: flex; }
 }
+
+
+/* Homepage platform ticker */
+.platform-marquee { width: 100%; overflow: hidden; }
+.platform-track { display: flex; width: max-content; align-items: center; animation: platform-marquee-scroll 34s linear infinite; }
+.platform-marquee:hover .platform-track { animation-play-state: paused; }
+.platform-word { display: inline-flex; align-items: center; gap: 2.5rem; padding: 0 2.5rem; color: #555b67; font-size: 11px; font-weight: 750; letter-spacing: .16em; white-space: nowrap; }
+.platform-word::after { content: ''; width: 5px; height: 5px; border-radius: 999px; background: #a6a9b1; }
+@keyframes platform-marquee-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .platform-track { animation: none; } }
