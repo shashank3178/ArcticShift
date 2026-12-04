@@ -45,15 +45,13 @@ export default function Home() {
       </div>
     </section>
 
-    <section aria-label="ArcticShift product demonstration" className="bg-[#f0f0f2] px-5 py-12 lg:py-16">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><div className="text-[10px] font-bold uppercase tracking-[.2em] text-[#697080]">SEE THE FLOW</div><h2 className="mt-3 text-3xl font-semibold tracking-[-.045em] sm:text-4xl">From connection to completed sync.</h2></div></div>
-        <div className="relative mx-auto aspect-video w-full max-w-[60%] overflow-hidden border border-[#d4d4d9] max-lg:max-w-[88%] bg-[#111116] shadow-[0_24px_70px_rgba(20,20,30,.12)]">
-          <video className="h-full w-full object-cover" src="/videos/arcticshift-demo.mp4" autoPlay muted loop playsInline poster="/images/arcticshift-demo-poster.jpg" aria-label="ArcticShift pipeline demonstration" />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#101015]/85 via-transparent to-transparent" />
-        </div>
-        <p className="mt-3 text-[10px] text-[#85858d]">Add your generated seamless loop at <code>/public/videos/arcticshift-demo.mp4</code>. The player is configured to autoplay silently and loop.</p>
-      </div>
+    <section aria-label="ArcticShift data workflow illustration" className="w-full bg-[#090a0e]">
+      <div
+        role="img"
+        aria-label="Panoramic illustration showing connections flowing into a pipeline and then into a data migration with live metrics"
+        className="aspect-[16/5] min-h-[150px] w-full bg-[#090a0e] sm:min-h-[190px] lg:min-h-[230px]"
+        style={{ backgroundImage: "linear-gradient(90deg, rgba(9,10,14,.12), rgba(9,10,14,.04), rgba(9,10,14,.12))" }}
+      />
     </section>
 
     <section id="platform" className="relative overflow-hidden bg-[#f7f7f8] px-5 py-16 lg:px-8 lg:py-20">
