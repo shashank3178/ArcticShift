@@ -58,3 +58,14 @@ th, td { white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 1023px) {
   th, td { padding: 10px 12px; }
 }
+
+
+/* ArcticShift compact operations shell */
+:root { --navy: #14243b; --blue: #2458d3; --teal: #0f9f9a; --bg: #f4f7fb; }
+header[ class~="sticky" ] { min-width: 0; }
+@media (max-width: 1023px) {
+  .sidebar-link { padding: 10px; }
+}
+@media (max-width: 767px) {
+  .desktop-required { display: flex; }
+}
