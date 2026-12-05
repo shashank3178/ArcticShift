@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { connectorTemplates } from '@/lib/connectors/catalog';
 import {
   Activity, ArrowDownToLine, ArrowLeftRight, ArrowUpRight, Boxes, BookOpen,
   ChevronRight, Clock3, Code2, Database, KeyRound, Layers3,
@@ -60,7 +61,7 @@ export default function DocsPage() {
         </div>
 
         <div className="grid items-start gap-8 lg:grid-cols-[250px_minmax(0,1fr)] xl:gap-12">
-          <aside className="top-[88px] max-h-[calc(100vh-108px)] overflow-y-auto rounded-xl border p-3 lg:sticky" style={{ borderColor: 'var(--line)', background: 'var(--panel)' }}>
+          <aside className="z-40 max-h-[calc(100vh-108px)] overflow-y-auto rounded-xl border p-3 lg:fixed" style={{ top: '84px', left: 'max(24px, calc((100vw - 1500px) / 2 + 32px))', width: '250px', borderColor: 'var(--line)', background: 'var(--panel)' }}>
             <div className="mb-3 flex items-center gap-2 px-2 text-xs font-bold"><BookOpen size={15} style={{ color: 'var(--teal)' }}/> ON THIS PAGE</div>
             <nav aria-label="Documentation sidebar" className="space-y-4">
               {groups.map(group => <div key={group.title}>
@@ -73,7 +74,7 @@ export default function DocsPage() {
             </div>
           </aside>
 
-          <main className="min-w-0 space-y-6">
+          <main className="min-w-0 space-y-6 lg:col-start-2">
             <section id="overview" className="surface scroll-mt-24 space-y-4 p-5 sm:p-7">
               <SectionHeading number="01">Platform overview</SectionHeading>
               <p className="text-sm leading-7 muted">ArcticShift is the management and orchestration layer around data movement. It organizes workspaces, projects, service installations, source and destination integrations, pipeline configuration, and execution history. The connected execution service performs connector operations and transfers records.</p>
@@ -137,7 +138,7 @@ export default function DocsPage() {
             </section>
 
             <section id="connector-config" className="surface scroll-mt-24 space-y-4 p-5 sm:p-7">
-              <SectionHeading number="06">Connector JSON: what the fields mean</SectionHeading>
+              <span id="connectors" className="scroll-mt-24" /><SectionHeading number="06">Connector JSON: what the fields mean</SectionHeading>
               <p className="text-sm leading-7 muted">The Integrations form provides a starter JSON object for each connector and direction. It is a convenience template, not a universal connector schema and not a complete Airbyte protocol manifest. Field names, types, required values, authentication methods, and optional settings are connector- and version-specific.</p>
               <div className="overflow-x-auto rounded-lg border" style={{ borderColor: 'var(--line)' }}>
                 <table className="w-full min-w-[540px] text-left text-xs"><thead style={{ background: 'var(--bg)' }}><tr><th className="p-3">Field group</th><th className="p-3">Typical purpose</th><th className="p-3">What to verify</th></tr></thead><tbody className="divide-y" style={{ borderColor: 'var(--line)' }}>
@@ -151,42 +152,27 @@ export default function DocsPage() {
               <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4 text-sm leading-6">
                 <b>Do not copy a JSON example blindly.</b> The current ArcticShift catalog contains illustrative starter objects. It does not dynamically fetch and render the selected connector's live <code>connectionSpecification</code>. Therefore, a sample may need adjustment for the installed connector version. The external service's validation response and published connector specification take precedence.
               </div>
-              <h3 className="text-sm font-bold">Reference field lists from the current Airbyte connector docs</h3>
-              <p className="text-xs leading-5 muted">The following are field names and types documented by Airbyte for the listed connector versions. They are a reference for understanding the upstream connector model, not a guarantee that the ArcticShift-connected service accepts the same schema or connector release.</p>
-              <div className="space-y-3">
-                <div className="rounded-lg border p-4" style={{ borderColor: 'var(--line)' }}>
-                  <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-bold">PostgreSQL source</h4><a className="text-xs font-semibold underline" href="https://docs.airbyte.com/integrations/sources/postgres" target="_blank" rel="noreferrer">Official field reference <ArrowUpRight size={11} className="inline"/></a></div>
-                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                    {[['host','string · required'],['port','integer · required'],['database','string · required'],['username','string · required'],['password','string · optional in some auth setups'],['schemas','array of strings · optional'],['replication_method','object · required'],['tunnel_method','object · required'],['ssl_mode','object · required']].map(([field, type]) => <div key={field} className="flex items-center justify-between gap-3 rounded-md px-3 py-2 text-xs" style={{ background: 'var(--bg)' }}><code>{field}</code><span className="text-right muted">{type}</span></div>)}
+              <h3 className="text-sm font-bold">Connector-specific JSON templates</h3>
+              <p className="text-xs leading-5 muted">These examples are rendered directly from ArcticShift's connector catalog, the same catalog used to prefill the Integrations form. Each supported connector is shown separately for source and destination. They are starter configurations, not a claim that every installed upstream connector version uses identical fields; the connected service's published specification and validation remain authoritative.</p>
+              <div className="space-y-4">
+                {connectorTemplates.map(connector => <article key={connector.id} className="overflow-hidden rounded-lg border" style={{ borderColor: 'var(--line)' }}>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b p-4" style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}>
+                    <div><h4 className="text-sm font-bold">{connector.name}</h4><p className="mt-1 text-xs muted">{connector.category} · {connector.note}</p></div>
+                    <span className="text-[10px] font-semibold tracking-wider muted">{connector.id.toUpperCase()}</span>
                   </div>
-                  <p className="mt-2 text-xs leading-5 muted">The source connector also requires a choice of update/replication method. Standard cursor-based replication, xmin, and CDC have different prerequisites; CDC requires database-side logical replication configuration.</p>
-                </div>
-                <div className="rounded-lg border p-4" style={{ borderColor: 'var(--line)' }}>
-                  <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-bold">PostgreSQL destination</h4><a className="text-xs font-semibold underline" href="https://docs.airbyte.com/integrations/destinations/postgres" target="_blank" rel="noreferrer">Official field reference <ArrowUpRight size={11} className="inline"/></a></div>
-                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                    {[['host','string · required'],['port','integer · required'],['database','string · required'],['schema','string · required'],['username','string · required'],['password','string · optional in some setups'],['ssl','boolean · optional'],['ssl_mode','object · optional'],['tunnel_method','object · connector-dependent'],['jdbc_url_params','string · optional']].map(([field, type]) => <div key={field} className="flex items-center justify-between gap-3 rounded-md px-3 py-2 text-xs" style={{ background: 'var(--bg)' }}><code>{field}</code><span className="text-right muted">{type}</span></div>)}
+                  <div className="grid gap-0 md:grid-cols-2">
+                    {connector.directions.includes('SOURCE') && <div className="min-w-0 p-4"><h5 className="mb-2 text-xs font-bold">SOURCE JSON</h5><pre className="max-h-80 overflow-auto rounded-md p-3 text-[11px] leading-5" style={{ background: 'var(--bg)' }}>{JSON.stringify(connector.source ?? {}, null, 2)}</pre></div>}
+                    {connector.directions.includes('DESTINATION') && <div className="min-w-0 border-t p-4 md:border-l md:border-t-0" style={{ borderColor: 'var(--line)' }}><h5 className="mb-2 text-xs font-bold">DESTINATION JSON</h5><pre className="max-h-80 overflow-auto rounded-md p-3 text-[11px] leading-5" style={{ background: 'var(--bg)' }}>{JSON.stringify(connector.destination ?? {}, null, 2)}</pre></div>}
                   </div>
-                  <p className="mt-2 text-xs leading-5 muted">Destination credentials need permission to create/write destination tables and schemas. A read-only source role is not sufficient for a destination.</p>
-                </div>
-                <div className="rounded-lg border p-4" style={{ borderColor: 'var(--line)' }}>
-                  <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-bold">BigQuery destination</h4><a className="text-xs font-semibold underline" href="https://docs.airbyte.com/integrations/destinations/bigquery" target="_blank" rel="noreferrer">Official field reference <ArrowUpRight size={11} className="inline"/></a></div>
-                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                    {[['project_id','string · required'],['dataset_id','string · required'],['dataset_location','string · required'],['credentials_json','string · required for cloud'],['loading_method','object · connector-dependent'],['job_project_id','string · optional']].map(([field, type]) => <div key={field} className="flex items-center justify-between gap-3 rounded-md px-3 py-2 text-xs" style={{ background: 'var(--bg)' }}><code>{field}</code><span className="text-right muted">{type}</span></div>)}
-                  </div>
-                  <p className="mt-2 text-xs leading-5 muted">The service account key is supplied as JSON text. BigQuery dataset location is a physical region setting and cannot simply be changed after creation; the service account also needs appropriate dataset and job permissions.</p>
-                </div>
+                </article>)}
               </div>
-              <Note><b>Why the field lists differ:</b> PostgreSQL source and destination connectors are separate implementations with different permissions and options. BigQuery destination has its own project, dataset, location, credential, and loading-method settings. Never take a source JSON object and reuse it as a destination object.</Note>
-              <h3 className="text-sm font-bold">Example: PostgreSQL-style connection settings</h3>
-              <pre className="overflow-x-auto rounded-lg p-4 text-xs leading-6" style={{ background: 'var(--bg)' }}>{'{\n  "host": "<DATABASE_HOST>",\n  "port": 5432,\n  "database": "<DATABASE_NAME>",\n  "username": "<DATABASE_USER>",\n  "password": "<DATABASE_PASSWORD>",\n  "schema": "public"\n}'}</pre>
-              <p className="text-xs leading-5 muted">This snippet is intentionally schematic. It illustrates common concepts only; it is not guaranteed to match the exact source or destination connector version in your installation. Replace placeholders, retain only supported keys, and confirm whether the connector expects nested TLS/tunnel objects or another authentication shape.</p>
+              <Note>Replace every placeholder before creating a connector. Do not assume that a template supports every authentication mode, replication method, or optional property. The connector installed in your execution service determines the exact accepted schema.</Note>
               <div className="flex flex-wrap gap-3 text-xs font-semibold">
                 <a className="inline-flex items-center gap-1 underline" href="https://docs.airbyte.com/platform/connector-specification-reference" target="_blank" rel="noreferrer">Airbyte connector specification reference <ArrowUpRight size={12}/></a>
                 <a className="inline-flex items-center gap-1 underline" href="https://docs.airbyte.com/integrations" target="_blank" rel="noreferrer">Airbyte connector catalog <ArrowUpRight size={12}/></a>
                 <a className="inline-flex items-center gap-1 underline" href="https://docs.airbyte.com/platform/connector-development/connector-builder-ui/overview" target="_blank" rel="noreferrer">Connector Builder and manifests <ArrowUpRight size={12}/></a>
               </div>
-              <Note>Airbyte's connector specification is JSON-Schema-based and defines the configuration fields a particular connector accepts. Sensitive fields can be marked as secrets, and optional fields can be grouped in the UI. This is why one generic JSON shape cannot accurately describe every database, warehouse, API, and storage connector.</Note>
-            </section>
+              </section>
 
             <section id="discover" className="surface scroll-mt-24 space-y-4 p-5 sm:p-7">
               <SectionHeading number="07">Discover streams</SectionHeading>
