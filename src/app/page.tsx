@@ -48,13 +48,9 @@ export default async function Home() {
       </div>
     </section>
 
-    <section aria-label="ArcticShift data workflow illustration" className="w-full bg-[#090a0e]">
-      <div
-        role="img"
-        aria-label="Panoramic illustration showing connections flowing into a pipeline and then into a data migration with live metrics"
-        className="aspect-[16/5] min-h-[150px] w-full bg-[#090a0e] sm:min-h-[190px] lg:min-h-[230px]"
-        style={{ backgroundImage: "linear-gradient(90deg, rgba(9,10,14,.10), rgba(9,10,14,.02), rgba(9,10,14,.10)), url(/images/arcticshift-flow-banner.png)" }}
-      />
+    <section aria-label="ArcticShift data workflow illustration" className="w-full bg-[#090a0e] px-4 py-7 sm:px-6 lg:py-9">
+      <div className="mx-auto mb-4 flex max-w-[90%] items-end justify-between gap-4"><div><div className="text-[9px] font-bold tracking-[.22em] text-cyan-200">THE ARCTICSHIFT FLOW</div><p className="mt-1 text-sm text-white/65 sm:text-base">From connected systems to orchestrated pipelines and measurable movement.</p></div><span className="hidden text-[9px] font-semibold tracking-[.18em] text-white/35 sm:block">CONNECT · ORCHESTRATE · OBSERVE</span></div>
+      <div role="img" aria-label="Panoramic illustration showing connections flowing into a pipeline and then into a data migration with live metrics" className="mx-auto aspect-[16/5] min-h-[130px] w-full max-w-[90%] bg-[#090a0e] bg-cover bg-center sm:min-h-[170px] lg:min-h-[210px]" style={{ backgroundImage: "linear-gradient(90deg, rgba(9,10,14,.10), rgba(9,10,14,.02), rgba(9,10,14,.10)), url(/images/arcticshift-flow-banner.png)" }} />
     </section>
 
     <section id="platform" className="relative overflow-hidden bg-cover bg-center px-5 py-16 text-white lg:px-8 lg:py-20" style={{ backgroundImage: "linear-gradient(rgba(7,9,15,.90), rgba(7,9,15,.92)), url(/images/arcticshift-hero-bg.jpg)" }}>
