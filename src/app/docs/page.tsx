@@ -1,9 +1,8 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import {
   Activity, ArrowDownToLine, ArrowLeftRight, ArrowUpRight, Boxes, BookOpen,
-  CheckCircle2, ChevronRight, Clock3, Code2, Database, KeyRound, Layers3,
-  Play, RefreshCw, ShieldCheck, Workflow, Wrench,
+  ChevronRight, Clock3, Code2, Database, KeyRound, Layers3,
+  RefreshCw, ShieldCheck, Workflow, Wrench,
 } from 'lucide-react';
 
 const groups = [
@@ -29,8 +28,6 @@ const groups = [
     { id: 'troubleshooting', title: 'Troubleshooting', icon: Wrench },
   ]},
 ];
-
-const allSections = groups.flatMap(group => group.items);
 
 function SectionHeading({ number, children }: { number: string; children: React.ReactNode }) {
   return <div className="flex items-start gap-3"><span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--frost)] text-xs font-bold" style={{ color: 'var(--teal)' }}>{number}</span><h2 className="text-xl font-bold tracking-tight sm:text-2xl">{children}</h2></div>;
