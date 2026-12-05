@@ -48,10 +48,24 @@ export default async function Home() {
       </div>
     </section>
 
-    <section aria-label="ArcticShift data workflow illustration" className="w-full px-4 py-7 sm:px-6 lg:py-9">
-      <div className="mx-auto mb-4 flex max-w-[90%] items-end justify-between gap-4"><div><p className="mt-1 text-sm text-white/65 sm:text-base">From connected systems to orchestrated pipelines and measurable movement.</p></div></div>
-      <div role="img" aria-label="Panoramic illustration showing connections flowing into a pipeline and then into a data migration with live metrics" className="mx-auto aspect-[16/5] min-h-[130px] w-full max-w-[90%] bg-[#090a0e] bg-cover bg-center sm:min-h-[170px] lg:min-h-[210px]" style={{ backgroundImage: "linear-gradient(90deg, rgba(9,10,14,.10), rgba(9,10,14,.02), rgba(9,10,14,.10)), url(/images/arcticshift-flow-banner.png)" }} />
+
+    <section className="relative isolate w-full overflow-hidden bg-white px-6 pb-12 pt-16 text-center sm:pt-20">
+      <div className="mx-auto max-w-4xl">
+        <h1 className="text-[clamp(2rem,4vw,3.6rem)] font-semibold leading-[1.08] tracking-[-0.055em] text-gray-950">Migrate smarter.
+          <span className="text-blue-900"> Not harder.</span></h1>
+        <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-gray-500 sm:text-base">
+          Connect data sources, orchestrate migration pipelines, and transfer
+          data seamlessly through one unified platform.</p>
+      </div>
+      <div className="relative left-1/2 mt-14 w-screen -translate-x-1/2">
+        <div className="mx-auto max-w-[1600px] px-4 sm:px-8">
+          <div className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-[0_20px_70px_-30px_rgba(15,23,42,0.18)]">
+            <img src="/images/arcticshift-flow-banner.png" alt="ArcticShift data migration workflow" className="block h-auto w-full" />
+          </div>
+        </div>
+      </div>
     </section>
+
 
     <section id="platform" className="relative overflow-hidden bg-cover bg-center px-5 py-16 text-white lg:px-8 lg:py-20">
       <div className="pointer-events-none absolute -right-32 top-10 h-96 w-96 rounded-full bg-cyan-300/10 blur-3xl" />
