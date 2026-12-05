@@ -18,7 +18,7 @@ export function Shell({ children, user }: { children: React.ReactNode; user: { n
   const filteredWorkspaces = useMemo(() => workspaces.filter(w => w.name.toLowerCase().includes(workspaceQuery.trim().toLowerCase())), [workspaces, workspaceQuery]);
   useEffect(() => { fetch('/api/organizations', { cache: 'no-store' }).then(r => r.json()).then(j => { setWorkspaces(j.organizations ?? []); setActive(j.activeOrganizationId ?? ''); const current = (j.organizations ?? []).find((w: Workspace) => w.id === j.activeOrganizationId); setWorkspaceQuery(current?.name ?? ''); }).catch(() => {}); }, []);
   async function switchWorkspace(id: string) {
-    if (!id || id === active) return; setSwitching(true);
+    if (!id) return; if (id === active) { setWorkspaceMenuOpen(false); setWorkspaceQuery(activeWorkspace?.name ?? ''); return; } setSwitching(true);
     try { const r = await fetch('/api/organizations/active', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ organizationId: id }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error?.message ?? 'Could not switch workspace.'); setActive(id); const chosen = workspaces.find(w => w.id === id); setWorkspaceQuery(chosen?.name ?? ''); setWorkspaceMenuOpen(false); router.refresh(); window.location.reload(); }
     catch (e) { window.alert(e instanceof Error ? e.message : 'Could not switch workspace.'); } finally { setSwitching(false); }
   }
