@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Boxes, Copy, Database, RefreshCw, Search, ShieldCheck, Trash2 } from 'lucide-react';
+import { Boxes, Copy, Database, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
 import { connectorTemplates, getConnectorTemplate, type ConnectorDirection } from '@/lib/connectors/catalog';
 import { InlineError } from '@/components/inline-error';
 
@@ -216,13 +216,13 @@ export default function IntegrationsPage() {
       <section className="surface">
         <div className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div><h2 className="font-semibold">Configured integrations ({items.length})</h2><p className="mt-1 text-xs muted">Resources already registered in this workspace.</p></div>
-          <div className="relative"><Search size={14} className="absolute left-3 top-3 muted"/><input className="field w-56 pl-9" placeholder="Filter integrations" value={query} onChange={event => setQuery(event.target.value)}/></div>
+          <input aria-label="Filter integrations by name, connector, direction, project or status" className="field w-56" placeholder="Filter integrations" value={query} onChange={event => setQuery(event.target.value)}/>
         </div>
         <div className="table-wrap"><table><thead><tr><th>RESOURCE</th><th>TYPE</th><th>DIRECTION</th><th>PROJECT</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>
-          {items.filter(item => String(item.name ?? '').toLowerCase().includes(query.toLowerCase()) || String(item.connectorType ?? '').toLowerCase().includes(query.toLowerCase())).map(item => (
+          {items.filter(item => [item.name, item.connectorType, item.direction, item.project?.name, item.status].some(value => String(value ?? '').toLowerCase().includes(query.trim().toLowerCase()))).map(item => (
             <tr key={item.id}><td className="font-semibold">{item.name}</td><td>{item.connectorType}</td><td>{item.direction}</td><td>{item.project?.name ?? '—'}</td><td><span className="badge">{item.status}</span></td><td><button type="button" className="btn" onClick={() => removeConnector(item.id)}><Trash2 size={13}/> Delete</button></td></tr>
           ))}
-          {!items.length && <tr><td colSpan={6} className="py-10 text-center muted">{loading ? 'Loading integrations…' : 'No integrations yet. Add a source or destination above.'}</td></tr>}
+          {!items.filter(item => [item.name, item.connectorType, item.direction, item.project?.name, item.status].some(value => String(value ?? '').toLowerCase().includes(query.trim().toLowerCase()))).length && <tr><td colSpan={6} className="py-10 text-center muted">{loading ? 'Loading integrations…' : query.trim() ? 'No integrations match your search.' : 'No integrations yet. Add a source or destination above.'}</td></tr>}
         </tbody></table></div>
       </section>
     </div>
