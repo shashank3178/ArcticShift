@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Activity, ArrowLeftRight, ArrowUpRight, Boxes, FolderKanban, LayoutDashboard, PlugZap, Settings, Menu, X, ChevronRight, Plus, ArrowUpRight } from 'lucide-react';
+import { Activity, ArrowLeftRight, ArrowUpRight, Boxes, FolderKanban, LayoutDashboard, PlugZap, Settings, Menu, X, ChevronRight, Plus } from 'lucide-react';
 
 const nav = [
   ['Overview', '/dashboard', LayoutDashboard], ['Projects', '/projects', FolderKanban],

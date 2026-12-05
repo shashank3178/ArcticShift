@@ -12,11 +12,9 @@ const sections = [
   { id: 'security', title: 'Security and troubleshooting', icon: ShieldCheck },
 ];
 
-export default async function DocsPage() {
-  const session = await auth0.getSession();
-  const workspaceHref = session?.user ? '/dashboard' : '/auth/login?returnTo=/dashboard';
+export default function DocsPage() {
   return (
-    <><header className="sticky top-0 z-40 border-b border-white/10 bg-black text-white"><div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-5 lg:px-8"><Link href="/" className="text-lg font-bold tracking-tight">ArcticShift</Link><nav className="flex items-center gap-5 text-xs font-semibold"><Link href="/" className="text-white/75 hover:text-white">Home</Link><Link href={workspaceHref} className="inline-flex items-center gap-1 bg-white px-4 py-2.5 text-black">Open workspace <ArrowUpRight size={13}/></Link></nav></div></header><main className="mx-auto max-w-6xl min-w-0 space-y-8 px-5 py-10 lg:px-8">
+    <><header className="sticky top-0 z-40 border-b border-white/10 bg-black text-white"><div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-5 lg:px-8"><Link href="/" className="text-lg font-bold tracking-tight">ArcticShift</Link><nav className="flex items-center gap-5 text-xs font-semibold"><Link href="/" className="text-white/75 hover:text-white">Home</Link><Link href="/dashboard" className="inline-flex items-center gap-1 bg-white px-4 py-2.5 text-black">Open workspace <ArrowUpRight size={13}/></Link></nav></div></header><main className="mx-auto max-w-6xl min-w-0 space-y-8 px-5 py-10 lg:px-8">
       <header>
         <div className="text-xs font-semibold tracking-widest muted">ARCTICSHIFT / DOCUMENTATION</div>
         <h1 className="mt-2 text-3xl font-bold">Documentation</h1>
