@@ -14,7 +14,8 @@ type Workspace = { id: string; name: string; slug: string; members?: Array<{ rol
 export function Shell({ children, user }: { children: React.ReactNode; user: { name?: string | null; email?: string | null } }) {
   const path = usePathname(), router = useRouter();
   const [open, setOpen] = useState(false), [workspaces, setWorkspaces] = useState<Workspace[]>([]), [active, setActive] = useState(''), [switching, setSwitching] = useState(false), [workspaceQuery, setWorkspaceQuery] = useState(''), [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
-  const activeWorkspace = workspaces.find(w => w.id === active);\n  const filteredWorkspaces = useMemo(() => workspaces.filter(w => w.name.toLowerCase().includes(workspaceQuery.trim().toLowerCase())), [workspaces, workspaceQuery]);
+  const activeWorkspace = workspaces.find(w => w.id === active);
+  const filteredWorkspaces = useMemo(() => workspaces.filter(w => w.name.toLowerCase().includes(workspaceQuery.trim().toLowerCase())), [workspaces, workspaceQuery]);
   useEffect(() => { fetch('/api/organizations', { cache: 'no-store' }).then(r => r.json()).then(j => { setWorkspaces(j.organizations ?? []); setActive(j.activeOrganizationId ?? ''); const current = (j.organizations ?? []).find((w: Workspace) => w.id === j.activeOrganizationId); setWorkspaceQuery(current?.name ?? ''); }).catch(() => {}); }, []);
   async function switchWorkspace(id: string) {
     if (!id || id === active) return; setSwitching(true);
