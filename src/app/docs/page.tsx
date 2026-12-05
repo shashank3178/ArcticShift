@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
-import { ArrowLeftRight, Boxes, Database, KeyRound, Layers3, Play, RefreshCw, ShieldCheck } from 'lucide-react';
+import { ArrowLeftRight, ArrowUpRight, Boxes, Database, KeyRound, Layers3, Play, ShieldCheck } from 'lucide-react';
 import { connectorTemplates } from '@/lib/connectors/catalog';
 
 const sections = [
