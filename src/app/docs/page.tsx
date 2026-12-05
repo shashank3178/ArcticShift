@@ -7,27 +7,35 @@ import {
 } from 'lucide-react';
 
 const groups = [
-  { title: 'GETTING STARTED', items: [
-    { id: 'overview', title: 'Platform overview', icon: Layers3 },
-    { id: 'concepts', title: 'Core concepts', icon: BookOpen },
-    { id: 'workspace', title: 'Workspace setup', icon: KeyRound },
-  ]},
-  { title: 'CONNECT DATA', items: [
-    { id: 'source', title: 'Configure a source', icon: ArrowDownToLine },
-    { id: 'destination', title: 'Configure a destination', icon: Database },
-    { id: 'connector-config', title: 'Connector JSON', icon: Code2 },
-  ]},
-  { title: 'BUILD AND OPERATE', items: [
-    { id: 'discover', title: 'Discover streams', icon: RefreshCw },
-    { id: 'pipelines', title: 'Create a pipeline', icon: Workflow },
-    { id: 'sync-modes', title: 'Sync modes', icon: ArrowLeftRight },
-    { id: 'schedule', title: 'Schedules and namespaces', icon: Clock3 },
-    { id: 'monitor', title: 'Run and monitor', icon: Activity },
-  ]},
-  { title: 'REFERENCE', items: [
-    { id: 'security', title: 'Security', icon: ShieldCheck },
-    { id: 'troubleshooting', title: 'Troubleshooting', icon: Wrench },
-  ]},
+  {
+    title: 'GETTING STARTED', items: [
+      { id: 'overview', title: 'Platform overview', icon: Layers3 },
+      { id: 'concepts', title: 'Core concepts', icon: BookOpen },
+      { id: 'workspace', title: 'Workspace setup', icon: KeyRound },
+    ]
+  },
+  {
+    title: 'CONNECT DATA', items: [
+      { id: 'source', title: 'Configure a source', icon: ArrowDownToLine },
+      { id: 'destination', title: 'Configure a destination', icon: Database },
+      { id: 'connector-config', title: 'Connector JSON', icon: Code2 },
+    ]
+  },
+  {
+    title: 'BUILD AND OPERATE', items: [
+      { id: 'discover', title: 'Discover streams', icon: RefreshCw },
+      { id: 'pipelines', title: 'Create a pipeline', icon: Workflow },
+      { id: 'sync-modes', title: 'Sync modes', icon: ArrowLeftRight },
+      { id: 'schedule', title: 'Schedules and namespaces', icon: Clock3 },
+      { id: 'monitor', title: 'Run and monitor', icon: Activity },
+    ]
+  },
+  {
+    title: 'REFERENCE', items: [
+      { id: 'security', title: 'Security', icon: ShieldCheck },
+      { id: 'troubleshooting', title: 'Troubleshooting', icon: Wrench },
+    ]
+  },
 ];
 
 function SectionHeading({ number, children }: { number: string; children: React.ReactNode }) {
@@ -54,23 +62,16 @@ export default function DocsPage() {
       </header>
 
       <div className="mx-auto max-w-[1500px] px-4 pb-16 pt-[92px] sm:px-6 lg:px-8">
-        <div className="mb-7 border-b pb-6" style={{ borderColor: 'var(--line)' }}>
-          <div className="flex items-center gap-2 text-[10px] font-bold tracking-[.2em] muted"><BookOpen size={13}/> HELP CENTER / DOCUMENTATION</div>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">ArcticShift documentation</h1>
-          <p className="mt-3 max-w-3xl text-sm leading-7 muted sm:text-base">Set up data connections, discover available streams, configure replication behavior, and operate pipelines with confidence. This guide describes ArcticShift's current application workflow and links to upstream connector references where connector-specific details are required.</p>
-        </div>
-
         <div className="grid items-start gap-8 lg:grid-cols-[250px_minmax(0,1fr)] xl:gap-12">
           <aside className="z-40 max-h-[calc(100vh-108px)] overflow-y-auto rounded-xl border p-3 lg:fixed" style={{ top: '84px', left: 'max(24px, calc((100vw - 1500px) / 2 + 32px))', width: '250px', borderColor: 'var(--line)', background: 'var(--panel)' }}>
-            <div className="mb-3 flex items-center gap-2 px-2 text-xs font-bold"><BookOpen size={15} style={{ color: 'var(--teal)' }}/> ON THIS PAGE</div>
             <nav aria-label="Documentation sidebar" className="space-y-4">
               {groups.map(group => <div key={group.title}>
                 <div className="mb-1 px-2 text-[9px] font-bold tracking-[.16em] muted">{group.title}</div>
-                <div className="space-y-0.5">{group.items.map(({ id, title, icon: Icon }) => <a key={id} href={'#' + id} className="flex items-center gap-2 rounded-md px-2 py-2 text-[12px] font-medium muted transition hover:bg-[var(--bg)] hover:text-[var(--fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ scrollMarginTop: '90px' }}><Icon size={14}/><span className="flex-1">{title}</span><ChevronRight size={12} className="opacity-40"/></a>)}</div>
+                <div className="space-y-0.5">{group.items.map(({ id, title, icon: Icon }) => <a key={id} href={'#' + id} className="flex items-center gap-2 rounded-md px-2 py-2 text-[12px] font-medium muted transition hover:bg-[var(--bg)] hover:text-[var(--fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ scrollMarginTop: '90px' }}><Icon size={14} /><span className="flex-1">{title}</span><ChevronRight size={12} className="opacity-40" /></a>)}</div>
               </div>)}
             </nav>
             <div className="mt-5 border-t pt-3" style={{ borderColor: 'var(--line)' }}>
-              <Link href="/dashboard" className="flex items-center justify-between rounded-md px-2 py-2 text-xs font-semibold" style={{ color: 'var(--teal)' }}>Go to workspace <ArrowUpRight size={13}/></Link>
+              <Link href="/dashboard" className="flex items-center justify-between rounded-md px-2 py-2 text-xs font-semibold" style={{ color: 'var(--teal)' }}>Go to workspace <ArrowUpRight size={13} /></Link>
             </div>
           </aside>
 
@@ -79,7 +80,7 @@ export default function DocsPage() {
               <SectionHeading number="01">Platform overview</SectionHeading>
               <p className="text-sm leading-7 muted">ArcticShift is the management and orchestration layer around data movement. It organizes workspaces, projects, service installations, source and destination integrations, pipeline configuration, and execution history. The connected execution service performs connector operations and transfers records.</p>
               <div className="grid gap-3 sm:grid-cols-3">
-                {[{ title: 'Connect', text: 'Register source and destination systems with connector-specific configuration.', icon: Boxes }, { title: 'Configure', text: 'Discover streams and choose what to sync, how to write it, and when to run.', icon: Workflow }, { title: 'Observe', text: 'Inspect job status, duration, and the metrics returned by the execution service.', icon: Activity }].map(({ title, text, icon: Icon }) => <div key={title} className="rounded-lg border p-4" style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}><Icon size={18} style={{ color: 'var(--teal)' }}/><h3 className="mt-3 text-sm font-bold">{title}</h3><p className="mt-1 text-xs leading-5 muted">{text}</p></div>)}
+                {[{ title: 'Connect', text: 'Register source and destination systems with connector-specific configuration.', icon: Boxes }, { title: 'Configure', text: 'Discover streams and choose what to sync, how to write it, and when to run.', icon: Workflow }, { title: 'Observe', text: 'Inspect job status, duration, and the metrics returned by the execution service.', icon: Activity }].map(({ title, text, icon: Icon }) => <div key={title} className="rounded-lg border p-4" style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}><Icon size={18} style={{ color: 'var(--teal)' }} /><h3 className="mt-3 text-sm font-bold">{title}</h3><p className="mt-1 text-xs leading-5 muted">{text}</p></div>)}
               </div>
               <Note><b>Important distinction:</b> creating a connector stores connection configuration; creating a pipeline defines a replication workflow; running a pipeline starts a sync job. These are separate actions and success at one stage does not guarantee success at the next.</Note>
             </section>
@@ -168,11 +169,11 @@ export default function DocsPage() {
               </div>
               <Note>Replace every placeholder before creating a connector. Do not assume that a template supports every authentication mode, replication method, or optional property. The connector installed in your execution service determines the exact accepted schema.</Note>
               <div className="flex flex-wrap gap-3 text-xs font-semibold">
-                <a className="inline-flex items-center gap-1 underline" href="https://docs.airbyte.com/platform/connector-specification-reference" target="_blank" rel="noreferrer">Airbyte connector specification reference <ArrowUpRight size={12}/></a>
-                <a className="inline-flex items-center gap-1 underline" href="https://docs.airbyte.com/integrations" target="_blank" rel="noreferrer">Airbyte connector catalog <ArrowUpRight size={12}/></a>
-                <a className="inline-flex items-center gap-1 underline" href="https://docs.airbyte.com/platform/connector-development/connector-builder-ui/overview" target="_blank" rel="noreferrer">Connector Builder and manifests <ArrowUpRight size={12}/></a>
+                <a className="inline-flex items-center gap-1 underline" href="https://docs.airbyte.com/platform/connector-specification-reference" target="_blank" rel="noreferrer">Airbyte connector specification reference <ArrowUpRight size={12} /></a>
+                <a className="inline-flex items-center gap-1 underline" href="https://docs.airbyte.com/integrations" target="_blank" rel="noreferrer">Airbyte connector catalog <ArrowUpRight size={12} /></a>
+                <a className="inline-flex items-center gap-1 underline" href="https://docs.airbyte.com/platform/connector-development/connector-builder-ui/overview" target="_blank" rel="noreferrer">Connector Builder and manifests <ArrowUpRight size={12} /></a>
               </div>
-              </section>
+            </section>
 
             <section id="discover" className="surface scroll-mt-24 space-y-4 p-5 sm:p-7">
               <SectionHeading number="07">Discover streams</SectionHeading>
@@ -211,7 +212,7 @@ export default function DocsPage() {
                 <div className="rounded-lg border p-4" style={{ borderColor: 'var(--line)' }}><h3 className="text-sm font-bold">Deduplication</h3><p className="mt-1 text-sm leading-6 muted">Some connector combinations support deduplicated destination behavior, typically using a primary key and/or cursor. It is not available for every stream or destination.</p></div>
               </div>
               <Note>These are conceptual descriptions, not a promise that every mode is available in ArcticShift for every connector. Airbyte documents the distinction between read modes (full refresh/incremental) and destination write modes (append/overwrite/deduped); the intersection of source and destination capabilities determines the valid choices.</Note>
-              <a className="inline-flex items-center gap-1 text-xs font-semibold underline" href="https://docs.airbyte.com/platform/using-airbyte/core-concepts/sync-modes" target="_blank" rel="noreferrer">Read Airbyte's sync mode reference <ArrowUpRight size={12}/></a>
+              <a className="inline-flex items-center gap-1 text-xs font-semibold underline" href="https://docs.airbyte.com/platform/using-airbyte/core-concepts/sync-modes" target="_blank" rel="noreferrer">Read Airbyte's sync mode reference <ArrowUpRight size={12} /></a>
             </section>
 
             <section id="schedule" className="surface scroll-mt-24 space-y-4 p-5 sm:p-7">
@@ -260,7 +261,7 @@ export default function DocsPage() {
             <section id="troubleshooting" className="surface scroll-mt-24 space-y-4 p-5 sm:p-7">
               <SectionHeading number="13">Troubleshooting</SectionHeading>
               <div className="space-y-4">
-                {[{q:'The service installation test fails',a:'Check the service base URL, workspace identifier, API credentials, deployment type, outbound network access, and whether the service is healthy. This test does not test database credentials.'},{q:'Connector creation rejects the JSON',a:'Validate JSON syntax first. Then compare field names, value types, required fields, and authentication structure with the exact connector version specification. Remove unsupported keys and replace all placeholders.'},{q:'Stream discovery returns no streams',a:'Check source permissions, selected database/schema, connector type and version, service installation/workspace compatibility, and source reachability. Confirm that the source connector supports discovery for the configured resource.'},{q:'A stream is missing after discovery',a:'Confirm that the source account can list the relevant schema/table or API resource. Refresh discovery after schema or permission changes and inspect connector logs for skipped or inaccessible resources.'},{q:'The pipeline fails during writing',a:'Check destination permissions, namespace existence, supported data types, schema constraints, destination capacity, and whether the selected sync mode is supported.'},{q:'A run is slow or repeatedly times out',a:'Review source query performance, API rate limits, network latency, worker resources, batch settings supported by the connector, and destination write throughput.'},{q:'The destination contains duplicates',a:'Check whether the selected mode appends records, whether incremental state/cursor is configured correctly, and whether the destination supports deduplication for that stream. Validate primary-key assumptions.'}].map(item => <details key={item.q} className="rounded-lg border p-4" style={{ borderColor: 'var(--line)' }}><summary className="cursor-pointer text-sm font-semibold">{item.q}</summary><p className="mt-3 text-sm leading-6 muted">{item.a}</p></details>)}
+                {[{ q: 'The service installation test fails', a: 'Check the service base URL, workspace identifier, API credentials, deployment type, outbound network access, and whether the service is healthy. This test does not test database credentials.' }, { q: 'Connector creation rejects the JSON', a: 'Validate JSON syntax first. Then compare field names, value types, required fields, and authentication structure with the exact connector version specification. Remove unsupported keys and replace all placeholders.' }, { q: 'Stream discovery returns no streams', a: 'Check source permissions, selected database/schema, connector type and version, service installation/workspace compatibility, and source reachability. Confirm that the source connector supports discovery for the configured resource.' }, { q: 'A stream is missing after discovery', a: 'Confirm that the source account can list the relevant schema/table or API resource. Refresh discovery after schema or permission changes and inspect connector logs for skipped or inaccessible resources.' }, { q: 'The pipeline fails during writing', a: 'Check destination permissions, namespace existence, supported data types, schema constraints, destination capacity, and whether the selected sync mode is supported.' }, { q: 'A run is slow or repeatedly times out', a: 'Review source query performance, API rate limits, network latency, worker resources, batch settings supported by the connector, and destination write throughput.' }, { q: 'The destination contains duplicates', a: 'Check whether the selected mode appends records, whether incremental state/cursor is configured correctly, and whether the destination supports deduplication for that stream. Validate primary-key assumptions.' }].map(item => <details key={item.q} className="rounded-lg border p-4" style={{ borderColor: 'var(--line)' }}><summary className="cursor-pointer text-sm font-semibold">{item.q}</summary><p className="mt-3 text-sm leading-6 muted">{item.a}</p></details>)}
               </div>
             </section>
 
@@ -268,10 +269,10 @@ export default function DocsPage() {
               <h2 className="text-lg font-bold">External technical references</h2>
               <p className="mt-2 text-sm leading-6 muted">ArcticShift uses an external execution service and connector implementations. Consult the documentation for the exact connector and version you have installed; upstream examples are references, not a guarantee that every field is accepted by ArcticShift's configured service.</p>
               <ul className="mt-4 space-y-2 text-sm">
-                <li><a className="inline-flex items-center gap-2 font-semibold underline" href="https://docs.airbyte.com/integrations" target="_blank" rel="noreferrer">Connector catalog <ArrowUpRight size={13}/></a></li>
-                <li><a className="inline-flex items-center gap-2 font-semibold underline" href="https://docs.airbyte.com/platform/using-airbyte/getting-started/set-up-a-connection" target="_blank" rel="noreferrer">Connections and streams <ArrowUpRight size={13}/></a></li>
-                <li><a className="inline-flex items-center gap-2 font-semibold underline" href="https://docs.airbyte.com/platform/using-airbyte/configuring-schema" target="_blank" rel="noreferrer">Configuring schemas and streams <ArrowUpRight size={13}/></a></li>
-                <li><a className="inline-flex items-center gap-2 font-semibold underline" href="https://docs.airbyte.com/platform/connector-specification-reference" target="_blank" rel="noreferrer">Connector specification reference <ArrowUpRight size={13}/></a></li>
+                <li><a className="inline-flex items-center gap-2 font-semibold underline" href="https://docs.airbyte.com/integrations" target="_blank" rel="noreferrer">Connector catalog <ArrowUpRight size={13} /></a></li>
+                <li><a className="inline-flex items-center gap-2 font-semibold underline" href="https://docs.airbyte.com/platform/using-airbyte/getting-started/set-up-a-connection" target="_blank" rel="noreferrer">Connections and streams <ArrowUpRight size={13} /></a></li>
+                <li><a className="inline-flex items-center gap-2 font-semibold underline" href="https://docs.airbyte.com/platform/using-airbyte/configuring-schema" target="_blank" rel="noreferrer">Configuring schemas and streams <ArrowUpRight size={13} /></a></li>
+                <li><a className="inline-flex items-center gap-2 font-semibold underline" href="https://docs.airbyte.com/platform/connector-specification-reference" target="_blank" rel="noreferrer">Connector specification reference <ArrowUpRight size={13} /></a></li>
               </ul>
             </section>
           </main>

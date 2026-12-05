@@ -33,7 +33,7 @@ export function Shell({ children, user }: { children: React.ReactNode; user: { n
       <div className="mt-7 mb-2 px-2 text-[10px] font-bold tracking-widest muted">WORKSPACE</div>
       <nav className="space-y-1">{nav.map(([title, href, Icon]) => <Link key={href} href={href} onClick={() => setOpen(false)} className={'sidebar-link ' + (path === href || path.startsWith(href + '/') ? 'active' : '')}><Icon size={17}/><span className="flex-1">{title}</span>{(path === href || path.startsWith(href + '/')) && <ChevronRight size={14}/>}</Link>)}</nav>
       <Link href="/docs" target="_blank" rel="noopener noreferrer" className="sidebar-link mt-2">Documentation <ArrowUpRight size={14}/></Link>
-      <div className="mt-auto rounded-lg p-3" style={{ background: 'var(--bg)' }}><div className="text-xs font-semibold">ArcticShift</div><div className="mt-1 text-[11px] muted">Data integration platform</div></div>
+      <div className="mt-auto rounded-lg p-3" style={{ background: 'var(--bg)' }}></div>
     </aside>
     <div className="min-w-0 pt-14 lg:pl-64">
       <header className="fixed inset-x-0 top-0 z-50 flex h-14 min-h-14 flex-nowrap items-center gap-3 border-b px-3 lg:left-64 md:px-6" style={{ background: 'var(--panel)', borderColor: 'var(--line)' }}>
