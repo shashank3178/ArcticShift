@@ -151,6 +151,32 @@ export default function DocsPage() {
               <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4 text-sm leading-6">
                 <b>Do not copy a JSON example blindly.</b> The current ArcticShift catalog contains illustrative starter objects. It does not dynamically fetch and render the selected connector's live <code>connectionSpecification</code>. Therefore, a sample may need adjustment for the installed connector version. The external service's validation response and published connector specification take precedence.
               </div>
+              <h3 className="text-sm font-bold">Reference field lists from the current Airbyte connector docs</h3>
+              <p className="text-xs leading-5 muted">The following are field names and types documented by Airbyte for the listed connector versions. They are a reference for understanding the upstream connector model, not a guarantee that the ArcticShift-connected service accepts the same schema or connector release.</p>
+              <div className="space-y-3">
+                <div className="rounded-lg border p-4" style={{ borderColor: 'var(--line)' }}>
+                  <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-bold">PostgreSQL source</h4><a className="text-xs font-semibold underline" href="https://docs.airbyte.com/integrations/sources/postgres" target="_blank" rel="noreferrer">Official field reference <ArrowUpRight size={11} className="inline"/></a></div>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {[['host','string · required'],['port','integer · required'],['database','string · required'],['username','string · required'],['password','string · optional in some auth setups'],['schemas','array of strings · optional'],['replication_method','object · required'],['tunnel_method','object · required'],['ssl_mode','object · required']].map(([field, type]) => <div key={field} className="flex items-center justify-between gap-3 rounded-md px-3 py-2 text-xs" style={{ background: 'var(--bg)' }}><code>{field}</code><span className="text-right muted">{type}</span></div>)}
+                  </div>
+                  <p className="mt-2 text-xs leading-5 muted">The source connector also requires a choice of update/replication method. Standard cursor-based replication, xmin, and CDC have different prerequisites; CDC requires database-side logical replication configuration.</p>
+                </div>
+                <div className="rounded-lg border p-4" style={{ borderColor: 'var(--line)' }}>
+                  <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-bold">PostgreSQL destination</h4><a className="text-xs font-semibold underline" href="https://docs.airbyte.com/integrations/destinations/postgres" target="_blank" rel="noreferrer">Official field reference <ArrowUpRight size={11} className="inline"/></a></div>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {[['host','string · required'],['port','integer · required'],['database','string · required'],['schema','string · required'],['username','string · required'],['password','string · optional in some setups'],['ssl','boolean · optional'],['ssl_mode','object · optional'],['tunnel_method','object · connector-dependent'],['jdbc_url_params','string · optional']].map(([field, type]) => <div key={field} className="flex items-center justify-between gap-3 rounded-md px-3 py-2 text-xs" style={{ background: 'var(--bg)' }}><code>{field}</code><span className="text-right muted">{type}</span></div>)}
+                  </div>
+                  <p className="mt-2 text-xs leading-5 muted">Destination credentials need permission to create/write destination tables and schemas. A read-only source role is not sufficient for a destination.</p>
+                </div>
+                <div className="rounded-lg border p-4" style={{ borderColor: 'var(--line)' }}>
+                  <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-bold">BigQuery destination</h4><a className="text-xs font-semibold underline" href="https://docs.airbyte.com/integrations/destinations/bigquery" target="_blank" rel="noreferrer">Official field reference <ArrowUpRight size={11} className="inline"/></a></div>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {[['project_id','string · required'],['dataset_id','string · required'],['dataset_location','string · required'],['credentials_json','string · required for cloud'],['loading_method','object · connector-dependent'],['job_project_id','string · optional']].map(([field, type]) => <div key={field} className="flex items-center justify-between gap-3 rounded-md px-3 py-2 text-xs" style={{ background: 'var(--bg)' }}><code>{field}</code><span className="text-right muted">{type}</span></div>)}
+                  </div>
+                  <p className="mt-2 text-xs leading-5 muted">The service account key is supplied as JSON text. BigQuery dataset location is a physical region setting and cannot simply be changed after creation; the service account also needs appropriate dataset and job permissions.</p>
+                </div>
+              </div>
+              <Note><b>Why the field lists differ:</b> PostgreSQL source and destination connectors are separate implementations with different permissions and options. BigQuery destination has its own project, dataset, location, credential, and loading-method settings. Never take a source JSON object and reuse it as a destination object.</Note>
               <h3 className="text-sm font-bold">Example: PostgreSQL-style connection settings</h3>
               <pre className="overflow-x-auto rounded-lg p-4 text-xs leading-6" style={{ background: 'var(--bg)' }}>{'{\n  "host": "<DATABASE_HOST>",\n  "port": 5432,\n  "database": "<DATABASE_NAME>",\n  "username": "<DATABASE_USER>",\n  "password": "<DATABASE_PASSWORD>",\n  "schema": "public"\n}'}</pre>
               <p className="text-xs leading-5 muted">This snippet is intentionally schematic. It illustrates common concepts only; it is not guaranteed to match the exact source or destination connector version in your installation. Replace placeholders, retain only supported keys, and confirm whether the connector expects nested TLS/tunnel objects or another authentication shape.</p>
