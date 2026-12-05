@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Activity, ArrowLeftRight, Boxes, FolderKanban, LayoutDashboard, PlugZap, Settings, Menu, X, ChevronRight, Plus } from 'lucide-react';
+import { Activity, ArrowLeftRight, Boxes, FolderKanban, LayoutDashboard, PlugZap, Settings, Menu, X, ChevronRight, Plus, ArrowUpRight } from 'lucide-react';
 
 const nav = [
   ['Overview', '/dashboard', LayoutDashboard], ['Projects', '/projects', FolderKanban],
@@ -31,7 +31,7 @@ export function Shell({ children, user }: { children: React.ReactNode; user: { n
       <div className="flex h-12 items-center justify-between px-2"><Link href="/dashboard" aria-label="ArcticShift dashboard"><Image src="/arcticshift-horizontal-color.svg" alt="ArcticShift" width={158} height={48} priority /></Link><button className="lg:hidden" onClick={() => setOpen(false)} aria-label="Close navigation"><X size={18} /></button></div>
       <div className="mt-7 mb-2 px-2 text-[10px] font-bold tracking-widest muted">WORKSPACE</div>
       <nav className="space-y-1">{nav.map(([title, href, Icon]) => <Link key={href} href={href} onClick={() => setOpen(false)} className={'sidebar-link ' + (path === href || path.startsWith(href + '/') ? 'active' : '')}><Icon size={17}/><span className="flex-1">{title}</span>{(path === href || path.startsWith(href + '/')) && <ChevronRight size={14}/>}</Link>)}</nav>
-      <Link href="/docs" className="sidebar-link mt-2">Documentation <ChevronRight size={14}/></Link>
+      <Link href="/docs" target="_blank" rel="noopener noreferrer" className="sidebar-link mt-2">Documentation <ArrowUpRight size={14}/></Link>
       <div className="mt-auto rounded-lg p-3" style={{ background: 'var(--bg)' }}><div className="text-xs font-semibold">ArcticShift</div><div className="mt-1 text-[11px] muted">Data integration platform</div></div>
     </aside>
     <div className="lg:pl-64 min-w-0">
